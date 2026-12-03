@@ -244,3 +244,6 @@ uv.lock
 
 # Moodle question banks (GIFT, EN and PT; exam files must not be published)
 evaluation/
+
+# Student grades: never commit
+*grades*.ods
