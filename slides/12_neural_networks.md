@@ -1,6 +1,6 @@
 ---
 title: Fundamentos de Aprendizagem Automática
-subtitle: "Class 12 — Networks with Structure: CNN, RNN, LSTM, GRU and the Transformer"
+subtitle: "Class 12 — Networks with Structure: CNN, RNN, the Transformer and JEPA"
 bibliography: "references.bib"
 suppress-bibliography: true
 ---
@@ -32,9 +32,10 @@ suppress-bibliography: true
 | **RNN** | how do we use the order? | hidden state, backpropagation through time |
 | **LSTM, GRU** | how do we remember? | gates, cell state |
 | **Transformer** | how do we look at everything at once? | attention, positions, blocks |
+| **JEPA** | how do we learn without labels? | masks, predictor, slow target |
 | **Choosing** | which one for which data? | cost, data size, baselines |
 
-<!-- defines: filter, feature map, stride, padding, pooling, receptive field, hidden state, gate, token, attention, query, key, value, embedding -->
+<!-- defines: filter, feature map, stride, padding, pooling, receptive field, hidden state, gate, token, attention, query, key, value, embedding, patch, context encoder, target encoder, collapse -->
 
 ## Terminology
 
@@ -51,6 +52,7 @@ suppress-bibliography: true
 | attention | weighted average of the values | weights sum to 1 |
 | query, key, value | what is asked, what is offered, what is returned | $Q$, $K$, $V$ |
 | embedding | token turned into a vector | 32 numbers per word |
+| patch | small square of an image used as a token | $2 \times 2$ pixels |
 
 ## Notation N12: the Critical Symbols
 
@@ -1510,6 +1512,139 @@ $$
 * **Cross-attention**: queries from the decoder, keys and values from the encoder
 * Our demos use the **encoder**
 
+## Analogy: a Shared Notebook
+
+Each token owns one line of $d$ numbers; every block reads the notebook and **adds** a correction to it.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \draw[line width=3pt, cblue!40, ->] (0,0) -- (8.6,0) node[right] {out};
+  \node[note, anchor=east] at (0,0) {tokens};
+  \foreach \x/\t in {1.6/attention, 3.6/FFN, 5.6/attention, 7.6/FFN} {
+    \node[fillbox=corange, text width=1.2cm] (b) at (\x,1.0) {\t};
+    \draw[flow] (\x-0.7,0.05) |- (b.west); \draw[flow] (b.east) -| (\x+0.7,0.12);
+    \node[circle, draw, fill=white, inner sep=0.5pt] at (\x+0.7,0) {$+$}; }
+\end{tikzpicture}
+\end{center}
+```
+
+* Attention: copy information **between** lines; feed-forward: think about **one** line
+* A block that has nothing to add can add zero: depth is safe (residual, Class 12 CNN part)
+
+## Our Model, End to End
+
+The encoder used on the digits: every arrow keeps track of the shape.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray, text width=1.3cm] (a) {image\\ $8 \times 8$};
+  \node[fillbox=cblue, text width=1.3cm, right=of a] (b) {patches\\ $16 \times 4$};
+  \node[fillbox=cblue, text width=1.5cm, right=of b] (c) {$\times W_e + b$\\ $16 \times 32$};
+  \node[fillbox=cgreen, text width=1.4cm, right=of c] (d) {$+$ positions\\ $16 \times 32$};
+  \node[fillbox=corange, text width=1.5cm, below=7mm of d] (e) {3 blocks\\ $16 \times 32$};
+  \node[fillbox=corange, text width=1.5cm, left=of e] (f) {norm\\ $16 \times 32$};
+  \node[fillbox=cred, text width=1.5cm, left=of f] (g) {mean\\ $32$};
+  \draw[flow] (a) -- (b); \draw[flow] (b) -- (c); \draw[flow] (c) -- (d); \draw[flow] (d) -- (e);
+  \draw[flow] (e) -- (f); \draw[flow] (f) -- (g);
+\end{tikzpicture}
+\end{center}
+```
+
+* One image: 16 tokens of 4 pixels in, 16 tokens of 32 numbers out, one mean vector
+* Positions: half of the 32 numbers code the row, half the column
+
+## Inside Our Block: Norm First
+
+<!-- derivation: prenorm -->
+$$
+\begin{aligned}
+x' &= x + \mathrm{Attention}(\mathrm{Norm}(x)) && \text{(definition)} \\
+y &= x' + \mathrm{FFN}(\mathrm{Norm}(x')) && \text{(definition)}
+\end{aligned}
+$$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node (x) {$x$};
+  \node[fillbox=cgreen, right=6mm of x] (n1) {norm}; \node[fillbox=cblue, right=of n1] (a) {attention};
+  \node[circle, draw, right=of a, inner sep=1pt] (p1) {$+$};
+  \node[fillbox=cgreen, right=6mm of p1] (n2) {norm}; \node[fillbox=corange, right=of n2] (f) {FFN};
+  \node[circle, draw, right=of f, inner sep=1pt] (p2) {$+$};
+  \draw[flow] (x) -- (n1); \draw[flow] (n1) -- (a); \draw[flow] (a) -- (p1); \draw[flow] (p1) -- (n2);
+  \draw[flow] (n2) -- (f); \draw[flow] (f) -- (p2);
+  \draw[flow, cred] (x.north) -- ++(0,0.45) -| (p1.north);
+  \draw[flow, cred] (p1.south) -- ++(0,-0.45) -| (p2.south);
+\end{tikzpicture}
+\end{center}
+```
+
+* The identity path from input to output is never normalised: easier to train deep stacks
+* The 2017 block normalises **after** the addition; same layers, same weights
+
+## Heads: a Panel of Readers
+
+Like four readers of one sentence, each head has its own queries, keys and values.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray] (x) {$16 \times 32$};
+  \foreach \i/\y in {1/1.2,2/0.4,3/-0.4,4/-1.2} {
+    \node[fillbox=cblue, text width=2.6cm] (h\i) at (3.2,\y) {head \i: $16 \times 8$};
+    \draw[flow] (x.east) -- (h\i.west); }
+  \node[fillbox=corange, text width=2.2cm] (c) at (6.6,0) {join, $\times W_O$\\ $16 \times 32$};
+  \foreach \i in {1,...,4} {\draw[flow] (h\i.east) -- (c.west);}
+\end{tikzpicture}
+\end{center}
+```
+
+* $d = 32$, $H = 4$ heads of $d_k = 8$: each attention matrix is $16 \times 16$
+* Splitting costs no extra weights: $W_Q, W_K, W_V, W_O$ stay $d \times d$
+
+## Where Our Weights Are
+
+| part | formula | weights |
+|:------------------------------|:---------------------------|:--------------------:|
+| patch embedding $4 \to 32$ | $4d + d$ | $160$ |
+| 3 blocks | $3\,(12d^2 + 13d)$ | $38\,112$ |
+| final norm | $2d$ | $64$ |
+| **encoder** | sum | $38\,336$ |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \foreach \y/\w/\t in {1.0/0.03/embedding, 0.5/7.0/blocks, 0/0.012/norm} {
+    \node[anchor=east] at (0,\y) {\t}; \fill[cblue] (0.1,\y-0.15) rectangle (0.1+\w,\y+0.15); }
+\end{tikzpicture}
+\end{center}
+```
+
+* Positions are sinusoids: no weights. Nearly everything is in the blocks
+
+## The Design Knobs
+
+| knob | ours | if larger |
+|:--------------|:--------------:|:------------------------------------------------|
+| width $d$ | 32 | weights grow as $d^2$ |
+| depth $N$ | 3 | weights grow as $N$; longer chains of reasoning |
+| heads $H$ | 4 | more kinds of relation, smaller $d_k$ |
+| patch side | 2 | fewer tokens, cost falls as $T^2$, less detail |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cblue, text width=2.6cm] (a) {patch side 2\\ $T = 16$, $T^2 = 256$};
+  \node[fillbox=cred, text width=2.6cm, right=14mm of a] (b) {patch side 1\\ $T = 64$, $T^2 = 4096$};
+  \draw[flow] (a) -- node[above] {$\times 16$} (b);
+\end{tikzpicture}
+\end{center}
+```
+
+* Patches of 1 pixel would give $T = 64$: 16 times more attention operations
+
 ## DEMO T1--T2: `06_attention.ipynb`
 
 Demo 12f: attention by hand, masks, scale, positions, cost.
@@ -1638,6 +1773,300 @@ AG News: $n$ training articles of four categories (tf-idf with logistic regressi
 
 Demo 12g: block weights, memory at lag 100, order, forecasting, text, learning curve.
 
+# Predicting in Representation Space: JEPA
+
+## Learning Without Labels, Again
+
+Class 11: autoencoders and pretext tasks learn from the inputs alone. What should the task be?
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cblue, text width=2.8cm] (a) {\textbf{generative}\\ hidden pixels $\to$ pixels\\ MAE};
+  \node[fillbox=cgreen, text width=2.8cm, right=of a] (b) {\textbf{contrastive}\\ two views $\to$ close codes,\\ others far};
+  \node[fillbox=corange, text width=2.8cm, right=of b] (c) {\textbf{predictive}\\ hidden part $\to$ its code\\ JEPA};
+\end{tikzpicture}
+\end{center}
+```
+
+* **Contrastive** methods compare two views of an image and need negatives or other guards
+* **JEPA** predicts the *representation* of a hidden part, not its pixels [@assran2023; @dawid2023]
+
+## Analogy: Retell, Do Not Repaint
+
+Cover half of a photograph of a dog in a park and ask what is there.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray, text width=2.2cm] (p) {half of a photo};
+  \node[fillbox=cblue, text width=3.6cm, right=14mm of p, yshift=6mm] (a) {repaint the pixels\\ grass, shadows, noise};
+  \node[fillbox=corange, text width=3.6cm, right=14mm of p, yshift=-6mm] (b) {say what is there\\ ``legs of a dog, grass''};
+  \draw[flow] (p.east) -- (a.west); \draw[flow] (p.east) -- (b.west);
+\end{tikzpicture}
+\end{center}
+```
+
+* A painter must invent every blade of grass: much of that is unpredictable
+* A listener only needs "the dog's hind legs, on grass": the **meaning**
+
+## The Three Networks
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray, text width=1.9cm] (c) {context patches};
+  \node[fillbox=cblue, text width=2.0cm, right=of c] (f) {context encoder $\theta$};
+  \node[fillbox=cgreen, text width=1.8cm, right=of f] (g) {predictor $\phi$};
+  \node[right=of g] (h) {$\hat{s}$};
+  \node[fillbox=cgray, text width=1.9cm, below=12mm of c] (i) {whole image};
+  \node[fillbox=corange, text width=2.0cm, right=of i] (t) {target encoder $\bar{\theta}$};
+  \node[text width=1.8cm, align=center, right=of t] (k) {keep hidden patches};
+  \node (s) at (h |- k) {$\bar{s}$};
+  \draw[flow] (c) -- (f); \draw[flow] (f) -- (g); \draw[flow] (g) -- (h); \draw[flow] (i) -- (t);
+  \draw[flow] (t) -- (k); \draw[flow] (k) -- (s);
+  \draw[<->, thick, cred] (h) -- node[right] {loss} (s);
+  \draw[flow, dashed] (f) -- node[right] {slow average} (t);
+  \node[note, above=1mm of g] {positions of hidden patches};
+\end{tikzpicture}
+\end{center}
+```
+
+* Only the context encoder is kept after training; it is the product
+
+## Patches and Multi-Block Masking
+
+:::: {.columns}
+::: {.column width="55%"}
+![](plots/12/j1_masks.pdf)
+:::
+::: {.column width="43%"}
+* 16 patches of $2 \times 2$
+* Two target blocks of $2 \times 2$ patches
+* Context: the other 8 patches
+* Blocks, not single pixels: neighbours cannot give the answer away
+:::
+::::
+
+I-JEPA uses 4 large target blocks on $224 \times 224$ images [@assran2023].
+
+## The Predictor: Ask by Position
+
+It receives the context tokens plus one **mask token** per hidden patch, which says only *where*.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \foreach \i in {0,...,3} {\node[fillbox=cblue, minimum width=7mm] (c\i) at (0.85*\i,0) {c};}
+  \foreach \i in {0,...,3} {\node[fillbox=cgray, minimum width=7mm] (m\i) at (3.8+0.85*\i,0) {?};}
+  \node[note] at (1.3,0.6) {context tokens}; \node[note] at (5.1,0.6) {mask tokens + positions};
+  \node[fillbox=cgreen, text width=6.2cm] (p) at (3.2,-0.95) {predictor: 2 blocks, all tokens attend to all};
+  \foreach \i in {0,...,3} {\node[fillbox=corange, minimum width=7mm] (o\i) at (3.8+0.85*\i,-1.9) {$\hat{s}$};
+    \draw[flow] (m\i) -- (m\i |- p.north); \draw[flow] (m\i |- p.south) -- (o\i); \draw[flow] (c\i) -- (c\i |- p.north);}
+\end{tikzpicture}
+\end{center}
+```
+
+* Mask token: one learned vector, plus the position of the hidden patch
+* The predictor is smaller than the encoder (27 616 against 38 336 weights) and is thrown away
+
+## The Target Encoder: a Slow Copy
+
+<!-- derivation: ema -->
+$$
+\bar{\theta} \leftarrow \tau\,\bar{\theta} + (1 - \tau)\,\theta \qquad \text{(definition)}
+$$
+
+$\theta$: context encoder weights; $\bar{\theta}$: target weights; $\tau = 0.996$.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \draw[->] (0,0) -- (7,0) node[right] {steps}; \draw[->] (0,0) -- (0,1.7);
+  \draw[thick, cblue] (0,0.2) -- (1,1.3) -- (2,0.8) -- (3,1.5) -- (4,1.1) -- (5,1.45) -- (6.5,1.3);
+  \draw[thick, corange] (0,0.2) .. controls (2,0.6) and (4,1.2) .. (6.5,1.28);
+  \node[cblue] at (3,1.75) {$\theta$}; \node[corange] at (3,0.6) {$\bar{\theta}$};
+\end{tikzpicture}
+\end{center}
+```
+
+* No gradient reaches $\bar{\theta}$ (**stop-gradient**)
+* Like a textbook revised slowly from the student's notes: stable enough to learn from
+
+## The Loss
+
+<!-- derivation: jepa-loss -->
+$$
+L = \frac{1}{|M|\,d} \sum_{i \in M} \sum_{j=1}^{d} \big| \hat{s}_{ij} - \bar{s}_{ij} \big| \qquad \text{(definition)}
+$$
+
+$M$: hidden patches; $\hat{s}_i$: predictor output; $\bar{s}_i$: target token (encoder sees the **whole** image).
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \draw[->] (0,0) -- (4,0); \draw[->] (0,0) -- (0,1.5);
+  \fill[cblue] (1,1.2) circle (2pt) node[right] {prediction $\hat{s}_i$};
+  \fill[corange] (3,0.4) circle (2pt) node[above] {target $\bar{s}_i$};
+  \draw[dashed, cred] (1,1.2) -- (1,0.4) -- (3,0.4);
+\end{tikzpicture}
+\end{center}
+```
+
+* I-JEPA uses the squared distance, V-JEPA the absolute one [@assran2025]
+* The goal moves while we learn: the value of $L$ is **not** a progress meter
+
+## One Training Step
+
+1. Draw masks; encode the **context** patches with $\theta$
+2. Predict the hidden tokens from their positions
+3. Encode the full image with $\bar{\theta}$; no gradient
+4. Gradient of $L$ updates encoder and predictor
+5. Move $\bar{\theta}$ a small step towards $\theta$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray] (a) {mask}; \node[fillbox=cblue, right=of a] (b) {encode}; \node[fillbox=cgreen, right=of b] (c) {predict};
+  \node[fillbox=cred, right=of c] (d) {compare}; \node[fillbox=corange, right=of d] (e) {update $\theta, \phi$};
+  \node[fillbox=corange, right=of e] (f) {average $\bar{\theta}$};
+  \draw[flow] (a) -- (b); \draw[flow] (b) -- (c); \draw[flow] (c) -- (d); \draw[flow] (d) -- (e); \draw[flow] (e) -- (f);
+\end{tikzpicture}
+\end{center}
+```
+
+## One Step by Hand
+
+Two numbers per token: target $\bar{s} = (1.0, -0.5)$, prediction $\hat{s} = (0.6, 0.1)$.
+
+| quantity | computation | value |
+|:----------------------|:----------------------------------------|:----------:|
+| loss | $(0.4 + 0.6) / 2$ | $0.5$ |
+| one weight | $\theta = 0.700$, $\bar{\theta} = 0.500$ | |
+| new target weight | $0.996 \cdot 0.500 + 0.004 \cdot 0.700$ | $0.5008$ |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \draw[->] (0,0) -- (7,0); \foreach \x/\t in {1/0.500, 1.2/{}, 6/0.700} {\draw (\x,0.08) -- (\x,-0.08) node[below] {\t};}
+  \fill[corange] (1,0) circle (2pt) node[above] {$\bar{\theta}$}; \fill[cblue] (6,0) circle (2pt) node[above] {$\theta$};
+  \draw[flow, cred] (1,0.45) -- node[above] {$+0.4\%$ of the gap} (2.2,0.45);
+\end{tikzpicture}
+\end{center}
+```
+
+* The target covers half of the gap after about 173 such steps ($0.996^{173} \approx 0.5$)
+
+## Collapse: the Cheap Answer
+
+A constant representation makes the loss zero and says nothing about the image.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \draw (0,0) circle (0.8); \foreach \x/\y in {-0.4/0.3,0.1/0.5,0.45/0.1,-0.2/-0.45,0.3/-0.35,-0.55/-0.1,0/0} {\fill[cblue] (\x,\y) circle (1.5pt);}
+  \node[note] at (0,-1.1) {healthy: images differ};
+  \draw (3.2,0) circle (0.8); \foreach \x in {-0.5,-0.25,0,0.25,0.5} {\fill[corange] (3.2+\x,0.5*\x) circle (1.5pt);}
+  \node[note] at (3.2,-1.1) {dimensional: rank falls};
+  \draw (6.4,0) circle (0.8); \fill[cred] (6.4,0) circle (3pt);
+  \node[note] at (6.4,-1.1) {complete: std $\to 0$};
+\end{tikzpicture}
+\end{center}
+```
+
+* Two meters: **std** of the embeddings over images, and **effective rank** (directions in use)
+* Guards: stop-gradient, a slow target, a predictor [@assran2023]
+
+## Collapse, Measured
+
+![](plots/12/j2_collapse.pdf)
+
+* Without guards the loss falls to 0.009 **because** the std falls to 0.001
+* Without the EMA only: std 0.018, rank 2.4; with it: std 0.60, rank 7.7
+
+## Other Guards: Regularise the Spread
+
+Instead of a slow copy, penalise the shape of the embedding cloud.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=corange, text width=3.2cm] (a) {slow target\\ I-JEPA, V-JEPA};
+  \node[fillbox=cgreen, text width=3.2cm, right=10mm of a] (b) {regulariser on the cloud\\ VICReg-style, LeJEPA};
+\end{tikzpicture}
+\end{center}
+```
+
+* **LeJEPA** pushes embeddings towards an isotropic Gaussian: no EMA, no stop-gradient [@balestriero2025]
+* Our simpler variance penalty hurt: rank 3.9, accuracy 0.68 (200 labels)
+
+## Few Labels: Does It Help?
+
+![](plots/12/j2_probe.pdf){width=80%}
+
+* Logistic regression on frozen features; JEPA 0.84, random 0.74, MAE 0.87, pixels 0.92 (200 labels)
+* On $8 \times 8$ digits pixels already say almost everything: pretraining does not beat them
+
+## Failure Case: Pixel Noise
+
+Gaussian noise of std 0.3 on every pixel, then 200 labels.
+
+| features | clean | noisy |
+|:--------------|:-----------:|:-----------:|
+| pixels | 0.923 | 0.751 |
+| MAE | 0.871 | 0.547 |
+| JEPA | 0.839 | 0.338 |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \foreach \y/\w/\t in {1.0/3.76/pixels, 0.5/2.74/MAE, 0/1.69/JEPA} {
+    \node[anchor=east] at (0,\y) {\t}; \fill[cred] (0.1,\y-0.15) rectangle (0.1+\w,\y+0.15); }
+\end{tikzpicture}
+\end{center}
+```
+
+* "Ignores unpredictable detail" is a design goal, not a guarantee: measure it
+* Tiny images, 1078 of them: a toy result, not a verdict on large JEPAs
+
+## From Images to World Models
+
+Add an **action** to the predictor: it forecasts the representation of the next frame.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cgray] (o) {frame $t$}; \node[fillbox=cblue, right=of o] (e) {encoder}; \node[right=of e] (s) {$s_t$};
+  \node[fillbox=cgreen, right=of s] (p) {predictor}; \node[right=of p] (n) {$\hat{s}_{t+1}$};
+  \node[fillbox=corange, below=of p] (a) {action $a_t$};
+  \draw[flow] (o) -- (e); \draw[flow] (e) -- (s); \draw[flow] (s) -- (p); \draw[flow] (a) -- (p); \draw[flow] (p) -- (n);
+\end{tikzpicture}
+\end{center}
+```
+
+* V-JEPA 2: video pretraining, then an action-conditioned predictor used to plan robot motions [@assran2025]
+* Choosing actions from predicted outcomes is the question of Class 13
+
+## Who Else Teaches This
+
+* NYU Deep Learning (LeCun, Canziani): energy-based models and joint embeddings
+* Dawid and LeCun: lecture notes on latent-variable energy-based models [@dawid2023]
+* Hugging Face Computer Vision Course: a unit on I-JEPA
+* Community list of readings: `github.com/AbdelStark/awesome-jepa`
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+  \node[fillbox=cblue] (a) {energy-based models}; \node[fillbox=cgreen, right=of a] (b) {joint embeddings}; \node[fillbox=corange, right=of b] (c) {JEPA};
+  \draw[flow] (a) -- (b); \draw[flow] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+```
+
+## DEMO J1--J3: `09_jepa.ipynb`
+
+Demo 12i: masks and weights, training, collapse, probe with few labels, token similarity, noise.
+
 # Choosing and Using
 
 ## Which Architecture for Which Data
@@ -1707,6 +2136,8 @@ Demo 12g: block weights, memory at lag 100, order, forecasting, text, learning c
 * Blind to order: add positions; cost $T^2$
 * **Block**: attention, feed-forward, skips, norm
 * On small data a baseline can win: report the seed spread
+
+* **JEPA**: predict the representation of a hidden part; guard against collapse
 
 ## Lab 12
 

@@ -1116,7 +1116,7 @@ $$
 ```
 
 * Idea: one component at a time, parts proposed by the empty space algorithm (ESS)
-* ESS equals uniform: ratings 0.908 and 0.908, temperature 0.818 and 0.818, digits 0.210 and 0.208
+* ESS equals uniform: ratings 0.908 and 0.908, temperature 0.818 and 0.818, digits 0.211 and 0.208
 * Viable, not better: the rank-one refinement does the work
 
 ## A Better Start: What We Keep

@@ -25,8 +25,9 @@ dependencies = [
     "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
     "tqdm>=4.70.1",
-    "pyBlindOpt>=0.5.0",
-    "emptyspacesearch>=0.7.1",
+    "pyBlindOpt>=0.6.0",
+    "emptyspacesearch>=0.8.2",
+    "torann>=0.8.1",
     "kneeliverse>=1.2.0",
     "pyUTSAlgorithms>=0.2.1",
     "pyNNMF>=0.2.0",
@@ -58,6 +59,7 @@ ignore = [
     "notebooks/10-clustering", "solutions/lab10_clustering_solution.ipynb", "solutions/lab10_utils.py",
     "notebooks/11-autoencoders", "solutions/lab11_autoencoders_solution.ipynb", "solutions/lab11_utils.py",
     "notebooks/12-neural-networks", "solutions/lab12_neural_networks_solution.ipynb", "solutions/lab12_utils.py",
+    "notebooks/13-reinforcement-learning", "solutions/lab13_reinforcement_learning_solution.ipynb", "solutions/lab13_utils.py",
 ]
 venvPath = "."
 venv = "venv"

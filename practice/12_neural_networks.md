@@ -4,7 +4,7 @@ title: "Lab 12 — Convolution, Recurrence and Attention, Built from Scratch"
 
 # Overview
 
-**Class 12 · Topic 9.** Lecture: `slides/12_neural_networks.pdf`. Demo notebooks in `notebooks/12-neural-networks/`: `01_mlp_limits.ipynb`, `02_convolution.ipynb`, `03_cnn_digits.ipynb`, `04_rnn.ipynb`, `05_lstm_gru.ipynb`, `06_attention.ipynb`, `07_transformer.ipynb` and `08_forecast_stack.ipynb`.
+**Class 12 · Topic 9.** Lecture: `slides/12_neural_networks.pdf`. Demo notebooks in `notebooks/12-neural-networks/`: `01_mlp_limits.ipynb`, `02_convolution.ipynb`, `03_cnn_digits.ipynb`, `04_rnn.ipynb`, `05_lstm_gru.ipynb`, `06_attention.ipynb`, `07_transformer.ipynb`, `08_forecast_stack.ipynb` and `09_jepa.ipynb`.
 
 **Notebook for this lab:** `notebooks/12-neural-networks/lab12_neural_networks.ipynb`, with helpers in `lab12_utils.py` (same folder, do not edit). Cells marked **TODO** contain `raise NotImplementedError`: replace it with your code. Every other cell is ready, and it draws the plots and prints the comparisons once your functions work.
 

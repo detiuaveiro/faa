@@ -971,8 +971,8 @@ $$T_t = \frac{T_0}{t + 1}$$
 \begin{center}
 \begin{tikzpicture}
 \begin{axis}[faa, ybar, height=4.3cm, width=0.85\textwidth, ymin=0, ymax=150, bar width=9pt, symbolic x coords={Random, LHS, Sobol, OBL, QOBL, OBLESA}, xtick=data, ylabel={median best $f$}, legend style={at={(0.5,1.02)}, anchor=south, legend columns=2}, nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=0}, enlarge x limits=0.1]
-  \addplot[fill=cgray!40, draw=cgray] coordinates {(Random,126.8) (LHS,128.6) (Sobol,129.4) (OBL,121.8) (QOBL,88.5) (OBLESA,87.7)}; \addlegendentry{initial population}
-  \addplot[fill=cblue!60, draw=cblue] coordinates {(Random,28.0) (LHS,26.0) (Sobol,29.8) (OBL,28.4) (QOBL,19.8) (OBLESA,22.9)}; \addlegendentry{after 40 generations of DE}
+  \addplot[fill=cgray!40, draw=cgray] coordinates {(Random,126.8) (LHS,128.6) (Sobol,129.4) (OBL,121.8) (QOBL,88.5) (OBLESA,88.5)}; \addlegendentry{initial population}
+  \addplot[fill=cblue!60, draw=cblue] coordinates {(Random,28.0) (LHS,26.0) (Sobol,29.8) (OBL,28.4) (QOBL,19.8) (OBLESA,21.5)}; \addlegendentry{after 40 generations of DE}
 \end{axis}
 \end{tikzpicture}
 \end{center}
