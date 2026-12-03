@@ -58,7 +58,7 @@ Classes run from **14 September** to **22 December 2026**. **TP1** meets on Thur
 | 09 | 12 Nov | 13 Nov | T7: Blind Signal Separation | **Project 2 released** |
 | 10 | 19 Nov | 20 Nov | T8: Soft/Hard Clustering | |
 | 11 | 26 Nov | 27 Nov | T9: AutoEncoders and Semi-Supervised Learning | |
-| 12 | 03 Dec | 04 Dec | T9: Networks with Structure: CNN, RNN (LSTM, GRU) and the Transformer | |
+| 12 | 03 Dec | 04 Dec | T9: Networks with Structure: CNN, RNN (LSTM, GRU), the Transformer and JEPA | |
 | 13 | 10 Dec | 11 Dec | T10: Reinforcement Learning | Project 2 clinic |
 | 14 | 17 Dec | 18 Dec | **Test 2** (Topics 7–10) + Project 2 delivery | **Project 2 due** |
 
@@ -243,7 +243,7 @@ Classes run from **14 September** to **22 December 2026**. **TP1** meets on Thur
 **Data:** the digits, the indoor climate series, BBC news and AG News from [`datasets/`](datasets/); the two moons from scikit-learn; the graph, the self-training and co-training loops and the Keras autoencoders from `faa.semisup`; the text compressor from `faa.textae`.
 **Lab:** [`lab11_autoencoders.ipynb`](notebooks/11-autoencoders/lab11_autoencoders.ipynb) (helpers in `lab11_utils.py`): Parts A to D in class (60 minutes), Parts E and F at home; the pseudo-label loop, label spreading, the gradient of a linear autoencoder (each against its twin), the threshold of an anomaly detector, a probe on a pretrained code and a denoising autoencoder; solved and explained in [`solutions/lab11_autoencoders_solution.ipynb`](solutions/lab11_autoencoders_solution.ipynb).
 
-### Class 12 — Networks with Structure: CNN, RNN (LSTM, GRU) and the Transformer
+### Class 12 — Networks with Structure: CNN, RNN (LSTM, GRU), the Transformer and JEPA
 
 **Slides:** [`slides/12_neural_networks.pdf`](slides/12_neural_networks.pdf) · **Lab guide:** [`practice/12_neural_networks.pdf`](practice/12_neural_networks.pdf)
 
@@ -257,9 +257,27 @@ Classes run from **14 September** to **22 December 2026**. **TP1** meets on Thur
 | Attention | Attention by hand against `MultiHeadAttention`, masks, the $\sqrt{d_k}$ scale, permutation equivariance, positional encoding, cost against the length | [`06_attention.ipynb`](notebooks/12-neural-networks/06_attention.ipynb) — **T1–T2** |
 | Transformer | Weights of a block ($12d^2 + 13d$) against Keras, memory at lag 100, where the last position looks, the order task with and without positions, forecasting, BBC news against tf-idf, and a learning curve on 32 000 AG News articles | [`07_transformer.ipynb`](notebooks/12-neural-networks/07_transformer.ipynb) — **T3–T4** |
 | Forecasting and stacking | The Lorenz series (a nonlinear series where ridge fails), MLP, RNN, LSTM and GRU over 3 seeds, then the three recurrent encoders frozen and an MLP head trained on their 96 features | [`08_forecast_stack.ipynb`](notebooks/12-neural-networks/08_forecast_stack.ipynb) — **F1–F2** |
+| JEPA | Patches and multi-block masking, context encoder, predictor and moving-average target, collapse with the guards removed, a linear probe with few labels against pixels and a masked autoencoder, pixel noise | [`09_jepa.ipynb`](notebooks/12-neural-networks/09_jepa.ipynb) — **J1–J3** |
 
-**Data:** digits as images, the indoor climate series, the BBC news and AG News from [`datasets/`](datasets/); the memory and order tasks, the Lorenz series and the reference layers from `faa.neural`.
+**Data:** digits as images, the indoor climate series, the BBC news and AG News from [`datasets/`](datasets/); the memory and order tasks, the Lorenz series and the reference layers from `faa.neural`, the JEPA from `faa.jepa`.
 **Lab:** [`lab12_neural_networks.ipynb`](notebooks/12-neural-networks/lab12_neural_networks.ipynb) (helpers in `lab12_utils.py`): Parts A to D in class (60 minutes), Parts E and F at home; a convolution and a pooling, an LSTM step and a GRU step, scaled dot-product attention with a mask and positions (each against its Keras twin with the same weights), the memory task for four models, CNN against MLP on shifted digits and a forecast challenge; solved and explained in [`solutions/lab12_neural_networks_solution.ipynb`](solutions/lab12_neural_networks_solution.ipynb).
+
+---
+
+### Class 13 — Reinforcement Learning: Discrete and Continuous Worlds
+
+**Slides:** [`slides/13_reinforcement_learning.pdf`](slides/13_reinforcement_learning.pdf) · **Lab guide:** [`practice/13_reinforcement_learning.pdf`](practice/13_reinforcement_learning.pdf)
+
+| Block | Contents | Demo notebook |
+|:--|:--|:--|
+| Tables | Cliff walk: value iteration, Q-learning, SARSA, double Q, sweeps of exploration and step size, a slippery floor | [`01_tabular.ipynb`](notebooks/13-reinforcement-learning/01_tabular.ipynb) — **A** |
+| Mixed spaces | Putting (continuous strength): action bins against evolved strengths; mountain car: tile-coding SARSA | [`02_mixed_spaces.ipynb`](notebooks/13-reinforcement-learning/02_mixed_spaces.ipynb) — **B** |
+| Deep RL | DQN on the cart-pole and its variants, REINFORCE with and without a baseline | [`03_deep_rl.ipynb`](notebooks/13-reinforcement-learning/03_deep_rl.ipynb) — **C** |
+| Neuroevolution | Differential evolution of a policy from random, Sobol and OBLESA starts (pyBlindOpt, EmptySpaceSearch, torann) | [`04_neuroevolution.ipynb`](notebooks/13-reinforcement-learning/04_neuroevolution.ipynb) — **D** |
+| Continuous | Pendulum: DQN on torque bins, DDPG, neuroevolution | [`05_continuous.ipynb`](notebooks/13-reinforcement-learning/05_continuous.ipynb) — **E** |
+
+**Data:** none; the worlds are simulated by `faa.rl`, the gradient-based agents are in `faa.rldeep`.
+**Lab:** [`lab13_reinforcement_learning.ipynb`](notebooks/13-reinforcement-learning/lab13_reinforcement_learning.ipynb) (helpers in `lab13_utils.py`): Parts A to D in class (60 minutes), Part E at home; solved in [`solutions/lab13_reinforcement_learning_solution.ipynb`](solutions/lab13_reinforcement_learning_solution.ipynb).
 
 ---
 
