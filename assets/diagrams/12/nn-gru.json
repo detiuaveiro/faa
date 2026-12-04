@@ -1,0 +1,17 @@
+{"gap":[0.55,0.45],"minw":0.8,"nodes":[
+{"id":"hp","at":[0,0],"text":"$h_{t-1}$","shape":"text"},
+{"id":"mz","at":[3,0],"text":"$\\times$","shape":"op","role":"data"},
+{"id":"add","at":[5,0],"text":"$+$","shape":"op","role":"data"},
+{"id":"h","at":[6,0],"text":"$h_t$","shape":"text"},
+{"id":"mr","at":[1,1],"text":"$\\times$","shape":"op","role":"data"},
+{"id":"cand","at":[2,1],"text":"candidate\n$\\tilde h_t=\\tanh$","role":"mlp"},
+{"id":"mc","at":[5,1],"text":"$\\times$","shape":"op","role":"data"},
+{"id":"r","at":[1,2],"text":"reset\n$r_t=\\sigma$","role":"gate"},
+{"id":"z","at":[3,2],"text":"update\n$z_t=\\sigma$","role":"gate"},
+{"id":"x","at":[0,3],"text":"$[x_t,h_{t-1}]$","role":"data"}],
+"edges":[
+{"from":"hp","to":"mz"},{"from":"mz","to":"add","label":"keep","colour":"cred"},{"from":"add","to":"h"},
+{"from":"hp","to":"mr","route":"hv"},{"from":"r","to":"mr"},{"from":"mr","to":"cand"},
+{"from":"cand","to":"mc"},{"from":"mc","to":"add"},{"from":"z","to":"mz","label":"$z_t$"},
+{"from":"z","to":"mc","route":"hv","label":"$1-z_t$"},
+{"from":"x","to":"r","route":"under"},{"from":"x","to":"z","route":"under"}]}

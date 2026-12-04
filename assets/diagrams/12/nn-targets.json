@@ -1,0 +1,15 @@
+{"gap":[0.6,0.35],"minw":2.2,"nodes":[
+{"id":"a","at":[0,0],"text":"GPT: tokens\nso far","role":"data"},
+{"id":"b","at":[1,0],"text":"transformer\n(causal)","role":"layer"},
+{"id":"c","at":[2,0],"text":"softmax over\nthe vocabulary","role":"mlp"},
+{"id":"d","at":[3,0],"text":"target: the\nnext token","role":"loss"},
+{"id":"e","at":[0,1],"text":"MAE: visible\npatches","role":"data"},
+{"id":"f","at":[1,1],"text":"transformer\nencoder","role":"layer"},
+{"id":"g","at":[2,1],"text":"decoder","role":"mlp"},
+{"id":"h","at":[3,1],"text":"target: the\nhidden pixels","role":"loss"},
+{"id":"i","at":[0,2],"text":"JEPA: context\npatches","role":"data"},
+{"id":"j","at":[1,2],"text":"transformer\nencoder","role":"layer"},
+{"id":"k","at":[2,2],"text":"predictor","role":"attn"},
+{"id":"l","at":[3,2],"text":"target: the\nhidden codes","role":"loss"}],
+"edges":[{"from":"a","to":"b"},{"from":"b","to":"c"},{"from":"c","to":"d"},{"from":"e","to":"f"},{"from":"f","to":"g"},
+{"from":"g","to":"h"},{"from":"i","to":"j"},{"from":"j","to":"k"},{"from":"k","to":"l"}]}

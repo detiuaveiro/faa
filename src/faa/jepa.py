@@ -200,3 +200,18 @@ def train(X: np.ndarray, method: str = "jepa", epochs: int = 100, batch: int = 1
         if probe_every and (epoch % probe_every == 0 or epoch == epochs - 1):
             history["meters"].append({"epoch": epoch, **embedding_stats(embed_images(params["enc"], X))})
     return {"enc": params["enc"], "pred": params["pred"], "target": target_enc, **history}
+
+
+def sigreg(Z: np.ndarray, n_dirs: int = 256, n_points: int = 17, seed: int = 0) -> float:
+    """SIGReg statistic of (n, d) embeddings, without the factor n of the test (LeJEPA, algorithm 1, divided by n).
+
+    Project on `n_dirs` random unit directions; for each, integrate the squared distance between the empirical
+    characteristic function and exp(-t^2 / 2) of N(0, 1), with weight exp(-t^2 / 2), on [-5, 5]; average."""
+    Z = np.asarray(Z, dtype=np.float64)
+    A = np.random.default_rng(seed).standard_normal((Z.shape[1], n_dirs))
+    A /= np.linalg.norm(A, axis=0)
+    t = np.linspace(-5.0, 5.0, n_points)
+    target = np.exp(-0.5 * t**2)
+    ecf = np.exp(1j * (Z @ A)[:, :, None] * t).mean(axis=0)
+    err = np.abs(ecf - target) ** 2 * target
+    return float(np.trapezoid(err, t, axis=-1).mean())

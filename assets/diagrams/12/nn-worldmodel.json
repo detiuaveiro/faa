@@ -1,0 +1,10 @@
+{"gap":[1.1,0.4],"nodes":[
+{"id":"o","at":[0,0],"text":"frames up\nto $t$","role":"data"},
+{"id":"e","at":[1,0],"text":"encoder","role":"layer"},
+{"id":"s","at":[2,0],"text":"$s_t$","role":"data"},
+{"id":"p","at":[3,0],"text":"predictor","role":"attn"},
+{"id":"n","at":[4,0],"text":"$\\hat s_{t+1}$","role":"data"},
+{"id":"a","at":[3,1],"text":"action $a_t$","role":"mlp"},
+{"id":"cost","at":[4,1],"text":"distance to the\ngoal code $s_g$","role":"loss"}],
+"edges":[{"from":"o","to":"e"},{"from":"e","to":"s"},{"from":"s","to":"p"},{"from":"a","to":"p"},{"from":"p","to":"n"},{"from":"n","to":"cost"},
+{"from":"cost","to":"a","label":"search","dashed":true}]}

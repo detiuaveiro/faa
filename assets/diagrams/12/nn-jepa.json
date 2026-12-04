@@ -1,0 +1,15 @@
+{"gap":[0.65,0.35],"nodes":[
+{"id":"ctx","at":[0,0],"text":"context\npatches","role":"data"},
+{"id":"enc","at":[1,0],"text":"context encoder\ntransformer, $\\theta$","role":"layer"},
+{"id":"pred","at":[2,0],"text":"predictor\ntransformer, $\\phi$","role":"attn"},
+{"id":"sh","at":[3,0],"text":"$\\hat s$","role":"data"},
+{"id":"loss","at":[3,1],"text":"loss\n$|\\hat s-\\bar s|$","role":"loss"},
+{"id":"img","at":[0,2],"text":"whole\nimage","role":"data"},
+{"id":"tgt","at":[1,2],"text":"target encoder\ntransformer, $\\bar\\theta$","role":"mlp"},
+{"id":"sel","at":[2,2],"text":"keep hidden\npatches","role":"data"},
+{"id":"sb","at":[3,2],"text":"$\\bar s$","role":"data"}],
+"edges":[
+{"from":"ctx","to":"enc"},{"from":"enc","to":"pred"},{"from":"pred","to":"sh"},{"from":"img","to":"tgt"},
+{"from":"tgt","to":"sel"},{"from":"sel","to":"sb"},{"from":"sh","to":"loss"},{"from":"sb","to":"loss"},
+{"from":"enc","to":"tgt","dashed":true,"label":"EMA"}],
+"notes":[{"text":"+ positions of hidden patches","near":"pred","side":"n"},{"text":"no gradient","near":"tgt","side":"s"}]}

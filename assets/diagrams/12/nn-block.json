@@ -1,0 +1,13 @@
+{"gap":[0.4,0.5],"nodes":[
+{"id":"x","at":[0,0],"text":"tokens $X$\n$T\\times d$","role":"data"},
+{"id":"n1","at":[1,0],"text":"LayerNorm","role":"norm"},
+{"id":"att","at":[2,0],"text":"multi-head\nattention","role":"attn"},
+{"id":"a1","at":[3,0],"text":"$+$","shape":"op","role":"data"},
+{"id":"n2","at":[4,0],"text":"LayerNorm","role":"norm"},
+{"id":"ff","at":[5,0],"text":"feed-forward\n$d\\to4d\\to d$","role":"mlp"},
+{"id":"a2","at":[6,0],"text":"$+$","shape":"op","role":"data"}],
+"edges":[
+{"from":"x","to":"n1"},{"from":"n1","to":"att"},{"from":"att","to":"a1"},
+{"from":"a1","to":"n2"},{"from":"n2","to":"ff"},{"from":"ff","to":"a2"},
+{"from":"x","to":"a1","route":"over","colour":"cred","label":"skip"},
+{"from":"a1","to":"a2","route":"over","colour":"cred","label":"skip"}]}
