@@ -292,18 +292,8 @@ $$
 
 ## Same Weights Everywhere: Equivariance
 
-If the digit moves, the feature map moves with it.
+If the digit moves by $s$, the feature map moves by $s$.
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.32cm, y=0.5cm, font=\scriptsize]
-  \foreach \i/\h in {0/0.1,1/0.1,2/0.6,3/1.0,4/0.6,5/0.1,6/0.1,7/0.1,8/0.1,9/0.1} { \fill[cblue!50] (\i,0) rectangle (\i+0.8,\h); }
-  \foreach \i/\h in {0/0.1,1/0.1,2/0.1,3/0.1,4/0.1,5/0.6,6/1.0,7/0.6,8/0.1,9/0.1} { \fill[corange!60] (\i,-1.6) rectangle (\i+0.8,-1.6+\h); }
-  \node[left] at (-0.3,0.4) {$x$}; \node[left] at (-0.3,-1.2) {$x'$};
-  \draw[->, thick, cred] (4.5,-0.2) -- node[right] {shift $s$} (6.5,-1.0);
-\end{tikzpicture}
-\end{center}
-```
 
 <!-- derivation: conv-equivariance -->
 $$
@@ -311,7 +301,7 @@ $$
 y_i &= \sum_j w_j\, x_{i+j} && \text{(definition)} \\
 x'_i &= x_{i-s} && \text{(definition)} \\
 y'_i &= \sum_j w_j\, x'_{i+j} && \text{(definition)} \\
-&= \sum_j w_j\, x_{i-s+j} && \text{(definition of } x' \text{)} \\
+&= \sum_j w_j\, x_{i-s+j} && \text{(definition)} \\
 &= y_{i-s} && \text{(identity)}
 \end{aligned}
 $$
@@ -501,6 +491,26 @@ Four copies of each digit, three shifted by up to 2 pixels.
 * **BatchNorm**: rescale each channel per minibatch
 * **1-D convolution**: audio and series
 
+## Where CNNs Are Used
+
+:::: {.columns}
+::: {.column width="58%"}
+| task | example |
+|:--------------|:------------------------|
+| classify | defects on a part |
+| detect | pedestrians, signs |
+| segment | organs in a scan |
+| 1-D signals | vibration, heartbeat |
+:::
+::: {.column width="40%"}
+![](../assets/clips/12/ultrasound.jpg){width=100%}
+
+\tiny Photo: Harrison Keely, CC BY 4.0
+:::
+::::
+
+* Data on a grid, where a pattern means the same wherever it is
+
 ## DEMO C1--C4: `02_convolution.ipynb`, `03_cnn_digits.ipynb`
 
 Demos 12b, 12c: convolution by hand, CNN against MLP.
@@ -586,11 +596,9 @@ $d = 1$, $u = 2$, $W = \begin{pmatrix} 0.5 \\ -0.4 \end{pmatrix}$, $U = \begin{p
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=5mm]
-  \node[fillbox=cblue, text width=1.9cm] (h1) {$h_1 = (0.46, -0.38)$};
-  \node[fillbox=cblue, text width=1.9cm, right=of h1] (h2) {$h_2 = (-0.31, 0.33)$};
-  \node[fillbox=cblue, text width=1.9cm, right=of h2] (h3) {$h_3 = (0.12, -0.13)$};
-  \node[below=4mm of h1] {$x_1 = 1$}; \node[below=4mm of h2] {$x_2 = -1$}; \node[below=4mm of h3] {$x_3 = 0.5$};
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\x/\h in {1/0/{(0.46,\,-0.38)},2/3.8/{(-0.31,\,0.33)},3/7.6/{(0.12,\,-0.13)}} {
+    \node[fillbox=cblue, minimum width=2.8cm] (h\i) at (\x,0) {$h_\i = \h$}; }
   \draw[flow] (h1) -- (h2); \draw[flow] (h2) -- (h3);
 \end{tikzpicture}
 \end{center}
@@ -808,17 +816,39 @@ The LSTM adds a **cell state** $c_t$. **Gates** scale signals by $(0, 1)$.
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=6mm]
-  \node[fillbox=cblue, text width=1.6cm] (f) {forget $f_t$\\ keep how much?};
-  \node[fillbox=cgreen, text width=1.6cm, right=of f] (i) {input $i_t$\\ write how much?};
-  \node[fillbox=corange, text width=1.6cm, right=of i] (o) {output $o_t$\\ read how much?};
-  \node[fillbox=cgray, text width=7.0cm, above=5mm of i] (c) {cell state $c_t$: a conveyor belt};
-  \draw[flow] (f) -- (c); \draw[flow] (i) -- (c); \draw[flow] (c) to[out=0, in=90] (o);
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cgray, minimum width=8.4cm] (c) at (0,0) {cell state $c_t$: a conveyor belt};
+  \node[fillbox=cblue, text width=2.0cm] (f) at (-3,-1.4) {forget $f_t$\\ keep how much?};
+  \node[fillbox=cgreen, text width=2.0cm] (i) at (0,-1.4) {input $i_t$\\ write how much?};
+  \node[fillbox=corange, text width=2.0cm] (o) at (3,-1.4) {output $o_t$\\ read how much?};
+  \draw[flow] (f) -- (f |- c.south); \draw[flow] (i) -- (i |- c.south); \draw[flow] (o |- c.south) -- (o);
 \end{tikzpicture}
 \end{center}
 ```
 
 * Each gate is a sigmoid of $x_t$ and $h_{t-1}$
+
+## Building the LSTM, Step by Step
+
+Start from the RNN, $h_t = \tanh(W x_t + U h_{t-1} + b)$: it **rewrites** the whole memory at every step.
+
+| step | question | equation |
+|:----:|:------------------------------|:------------------------------------------------|
+| 1 | add instead of rewrite | $c_t = c_{t-1} + g_t$ |
+| 2 | forget what is old | $c_t = f_t \odot c_{t-1} + g_t$ |
+| 3 | choose what to write | $c_t = f_t \odot c_{t-1} + i_t \odot g_t$ |
+| 4 | choose what to show | $h_t = o_t \odot \tanh(c_t)$ |
+| 5 | who decides? a small layer each | $f_t = \sigma(W_f [x_t, h_{t-1}] + b_f)$, same for $i_t$, $o_t$ |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k/\t/\c in {0/{1: add}/cgray,1/{2: forget}/cblue,2/{3: write}/cgreen,3/{4: read}/corange,4/{5: learn gates}/csky} {
+    \node[fillbox=\c, minimum width=1.7cm] (s\k) at (2.1*\k,0) {\t}; }
+  \foreach \a/\b in {0/1,1/2,2/3,3/4} { \draw[flow] (s\a) -- (s\b); }
+\end{tikzpicture}
+\end{center}
+```
 
 ## LSTM: the Equations
 
@@ -847,6 +877,52 @@ $$
 ```
 
 * $g_t$ is the candidate; $\odot$ is element-wise [@hochreiter1997]
+
+## The LSTM Cell: the Whole Wiring
+
+<!-- nn: nn-lstm -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.51,0.00) -- (2.45,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (2.90,0.00) -- (6.43,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=cred] (6.88,0.00) -- (11.63,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (2.67,-1.80) -- (2.67,-0.23);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.54,-1.80) -- (4.54,-1.05) -- (6.43,-1.05);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (6.66,-1.80) -- (6.66,-1.28);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (6.66,-0.83) -- (6.66,-0.23);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (6.88,0.00) -- (8.65,0.00) -- (8.65,-0.75);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (9.16,-1.05) -- (10.17,-1.05);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (10.40,-1.80) -- (10.40,-1.28);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (10.62,-1.05) -- (11.63,-1.05);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.66) -- (0.00,-4.01) -- (2.67,-4.01) -- (2.67,-2.61);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.66) -- (0.00,-4.01) -- (4.54,-4.01) -- (4.54,-2.61);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.66) -- (0.00,-4.01) -- (6.66,-4.01) -- (6.66,-2.61);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.66) -- (0.00,-4.01) -- (10.40,-4.01) -- (10.40,-2.61);
+\node[inner sep=0pt,align=center] at (0.00,-0.00) {$c_{t-1}$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (2.67,-0.00) {$\times$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (6.66,-0.00) {$+$};
+\node[inner sep=0pt,align=center] at (12.03,-0.00) {$c_t$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (6.66,-1.05) {$\times$};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=1.03cm,minimum height=0.60cm,align=center] at (8.65,-1.05) {tanh};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (10.40,-1.05) {$\times$};
+\node[inner sep=0pt,align=center] at (12.03,-1.05) {$h_t$};
+\node[rectangle,rounded corners=2pt,draw=csky!80!black,fill=csky!15,thick,inner sep=0pt,minimum width=1.34cm,minimum height=0.81cm,align=center] at (2.67,-2.21) {forget\\$f_t=\sigma$};
+\node[rectangle,rounded corners=2pt,draw=csky!80!black,fill=csky!15,thick,inner sep=0pt,minimum width=1.29cm,minimum height=0.81cm,align=center] at (4.54,-2.21) {input\\$i_t=\sigma$};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=1.85cm,minimum height=0.81cm,align=center] at (6.66,-2.21) {candidate\\$g_t=\tanh$};
+\node[rectangle,rounded corners=2pt,draw=csky!80!black,fill=csky!15,thick,inner sep=0pt,minimum width=1.37cm,minimum height=0.81cm,align=center] at (10.40,-2.21) {output\\$o_t=\sigma$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.81cm,minimum height=0.60cm,align=center] at (0.00,-3.36) {$[x_t,h_{t-1}]$};
+\node[inner sep=0pt,align=center,text=black!80] at (9.26,0.19) {keep};
+\node[inner sep=0pt,align=center,text=black!80] at (7.04,-0.53) {write};
+\node[inner sep=0pt,align=center,text=black!80] at (11.13,-0.86) {read};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+* Top line: the cell state; only a product and a sum touch it
+* All four layers read the same input $[x_t, h_{t-1}]$
 
 ## One LSTM Step by Hand
 
@@ -894,6 +970,30 @@ c_t &= f_t \odot c_{t-1} + i_t \odot g_t && \text{(definition)} \\
 $$
 
 (result) along $c$ only gates in $(0, 1)$ multiply: $f \approx 1$ keeps the gradient
+
+## The Whole Derivative, Honestly
+
+The gates also read $h_{t-1}$, which depends on $c_{t-1}$. Product rule on $c_t = f_t \odot c_{t-1} + i_t \odot g_t$:
+
+<!-- derivation: lstm-full-gradient -->
+$$
+\begin{aligned}
+\frac{\partial c_t}{\partial c_{t-1}} &= \mathrm{diag}(f_t) + D_f + D_{ig} && \text{(product rule)} \\
+D_f &= \mathrm{diag}(c_{t-1}) \frac{\partial f_t}{\partial c_{t-1}} && \text{(definition)} \\
+D_{ig} &= \frac{\partial (i_t \odot g_t)}{\partial c_{t-1}} && \text{(definition)}
+\end{aligned}
+$$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cgreen, minimum width=3.4cm] (a) at (0,0) {direct path: $\mathrm{diag}(f_t)$};
+  \node[fillbox=cgray, minimum width=5.2cm] (b) at (5.4,0) {paths through $h_{t-1}$ and the gates};
+\end{tikzpicture}
+\end{center}
+```
+
+* Only the **direct** path can stay near 1; the others shrink as in the RNN
 
 ## Forget Gates and the Lag
 
@@ -943,6 +1043,68 @@ $$
 ```
 
 * $z_t$ keeps old state; $r_t$ gates what the candidate reads
+
+## The GRU Cell: the Whole Wiring
+
+<!-- nn: nn-gru -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.53,0.00) -- (6.24,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=cred] (6.69,0.00) -- (8.27,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (8.72,0.00) -- (9.27,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.53,0.00) -- (2.12,0.00) -- (2.12,-0.95);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (2.12,-2.05) -- (2.12,-1.40);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (2.34,-1.17) -- (3.34,-1.17);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.22,-1.17) -- (8.27,-1.17);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (8.50,-0.95) -- (8.50,-0.23);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (6.47,-2.05) -- (6.47,-0.23);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.17,-2.45) -- (8.50,-2.45) -- (8.50,-1.40);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.91) -- (0.00,-4.26) -- (2.12,-4.26) -- (2.12,-2.86);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-3.91) -- (0.00,-4.26) -- (6.47,-4.26) -- (6.47,-2.86);
+\node[inner sep=0pt,align=center] at (0.00,-0.00) {$h_{t-1}$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (6.47,-0.00) {$\times$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (8.50,-0.00) {$+$};
+\node[inner sep=0pt,align=center] at (9.67,-0.00) {$h_t$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (2.12,-1.17) {$\times$};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=1.88cm,minimum height=0.85cm,align=center] at (4.28,-1.17) {candidate\\$\tilde h_t=\tanh$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (8.50,-1.17) {$\times$};
+\node[rectangle,rounded corners=2pt,draw=csky!80!black,fill=csky!15,thick,inner sep=0pt,minimum width=1.33cm,minimum height=0.81cm,align=center] at (2.12,-2.45) {reset\\$r_t=\sigma$};
+\node[rectangle,rounded corners=2pt,draw=csky!80!black,fill=csky!15,thick,inner sep=0pt,minimum width=1.40cm,minimum height=0.81cm,align=center] at (6.47,-2.45) {update\\$z_t=\sigma$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.81cm,minimum height=0.60cm,align=center] at (0.00,-3.61) {$[x_t,h_{t-1}]$};
+\node[inner sep=0pt,align=center,text=black!80] at (7.48,0.19) {keep};
+\node[inner sep=0pt,align=center,text=black!80] at (6.66,-1.41) {$z_t$};
+\node[inner sep=0pt,align=center,text=black!80] at (7.83,-2.26) {$1-z_t$};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+* One state only; $z_t$ and $1 - z_t$ share one budget between old and new
+
+## Why the GRU Keeps the Gradient
+
+Look at the direct path of $h_t = z_t \odot h_{t-1} + (1 - z_t) \odot \tilde{h}_t$, gates and candidate held fixed.
+
+<!-- derivation: gru-gradient -->
+$$
+\begin{aligned}
+\frac{\partial h_t}{\partial h_{t-1}} &= \mathrm{diag}(z_t) && \text{(assumption)} \\
+\frac{\partial h_T}{\partial h_t} &= \prod_{k=t+1}^{T} \mathrm{diag}(z_k) && \text{(chain rule)}
+\end{aligned}
+$$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k/\t in {0/{$h_t$},1/{$h_{t+1}$},2/{$h_{t+2}$},3/{$h_T$}} { \node[fillbox=cgreen, minimum width=1.2cm] (h\k) at (2.4*\k,0) {\t}; }
+  \draw[flow] (h0) -- node[above] {$z$} (h1); \draw[flow] (h1) -- node[above] {$z$} (h2); \draw[flow, dashed] (h2) -- (h3);
+\end{tikzpicture}
+\end{center}
+```
+
+* $z \approx 1$: the old state is copied and the gradient passes
 
 ## One GRU Step by Hand
 
@@ -1023,6 +1185,26 @@ $$
 * **LSTM or GRU**: try both; the GRU is smaller
 * **Seq2seq** [@bahdanau2015]: one vector is the bottleneck
 * Still sequential: no parallel steps
+
+## Where LSTM and GRU Are Used
+
+:::: {.columns}
+::: {.column width="58%"}
+| task | input $\to$ output |
+|:----------------|:------------------------------|
+| maintenance | vibration $\to$ wear alarm |
+| forecasting | load, weather $\to$ next hours |
+| streaming | sensor sample $\to$ decision |
+| small devices | audio $\to$ wake word |
+:::
+::: {.column width="40%"}
+![](../assets/clips/12/turbine.jpg){width=62%}
+
+\tiny Photo: U.S. Department of Energy, public domain
+:::
+::::
+
+* One sample at a time, fixed memory: fits streams and small hardware
 
 ## Forecasting a Room Temperature: the Protocol
 
@@ -1204,6 +1386,23 @@ The tokens are the rows of $X$ ($T \times d$). Each is projected three times: wh
 * Match of token $i$ with token $j$: the dot product $q_i \cdot k_j$
 * Self-attention: $Q$, $K$, $V$ come from the same sequence
 
+## Attention in Four Steps
+
+For token $i$: what do I ask, who answers, how much, with what?
+
+<!-- derivation: attention-steps -->
+$$
+\begin{aligned}
+e_{ij} &= \frac{q_i \cdot k_j}{\sqrt{d_k}} && \text{(definition)} \\
+a_{ij} &= \frac{\exp(e_{ij})}{\sum_{m=1}^{T} \exp(e_{im})} && \text{(definition)} \\
+o_i &= \sum_{j=1}^{T} a_{ij}\, v_j && \text{(definition)} \\
+O &= A\,V && \text{(matrix form)}
+\end{aligned}
+$$
+
+
+* $e_{ij}$ score, $a_{ij}$ entry of $A$, $o_i$ new vector of token $i$
+
 ## Scaled Dot-Product Attention
 
 <!-- derivation: attention-def -->
@@ -1234,14 +1433,19 @@ $$
 
 $X = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$, $W_Q = W_K = W_V = I$, $d_k = 2$ (three tokens, two numbers each).
 
+:::: {.columns}
+::: {.column width="55%"}
 | step | result for token 1 |
 |:-------------------------------------------|:-----------------------------------------------|
 | scores $QK^\top$ | row $(1, 0, 1)$ |
 | divide by $\sqrt{2}$ | $(0.707, 0, 0.707)$ |
 | softmax | $(0.401, 0.198, 0.401)$ |
 | output | $(0.802, 0.599)$ |
-
-![](plots/12/t1_attention_hand.pdf){width=50%}
+:::
+::: {.column width="43%"}
+![](plots/12/t1_attention_hand.pdf){width=100%}
+:::
+::::
 
 * Token 3 attends most to itself (0.50); Keras agrees to $10^{-7}$ (Demo T1)
 
@@ -1259,15 +1463,32 @@ $$
 
 (result) independent entries, mean 0, variance 1: scores keep std 1
 
+
+## Where the $d_k$ Comes From
+
+One term of the dot product, with $q_j$, $k_j$ independent, mean 0, variance 1.
+
+<!-- derivation: variance-term -->
+$$
+\begin{aligned}
+\mathrm{Var}(q_j k_j) &= E[q_j^2 k_j^2] - E[q_j k_j]^2 && \text{(definition)} \\
+&= E[q_j^2]\,E[k_j^2] - E[q_j]^2\,E[k_j]^2 && \text{(assumption)} \\
+&= 1 \cdot 1 - 0 && \text{(assumption)} \\
+&= 1 && \text{(evaluate)}
+\end{aligned}
+$$
+
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[x=0.45cm, y=0.75cm, font=\scriptsize]
-  \draw[thick, cred, domain=-8:8, samples=60] plot (\x, {0.25*exp(-\x*\x/32)});
-  \draw[thick, cblue, domain=-8:8, samples=60] plot (\x, {exp(-\x*\x/2)});
-  \node[cred, right] at (4,0.15) {$q \cdot k$}; \node[cblue, right] at (1,0.8) {$q \cdot k / \sqrt{d_k}$};
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k in {0,1,2} { \node[fillbox=cblue, minimum width=1.6cm] (t\k) at (2.1*\k,0) {variance 1}; }
+  \node at (6.0,0) {$\cdots$};
+  \node[fillbox=corange, minimum width=2.6cm] (s) at (8.4,0) {sum: variance $d_k$};
 \end{tikzpicture}
 \end{center}
 ```
+
+* $d_k$ independent terms of variance 1: the sum has variance $d_k$, std $\sqrt{d_k}$
 
 ## The Scale, Measured
 
@@ -1301,22 +1522,14 @@ The mask adds $0$ where $j \le i$ and $-\infty$ where $j > i$.
 
 Shuffle the tokens: the output is the same rows, shuffled (a **set**).
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
-  \node[fillbox=cgray] (x) {$X$}; \node[fillbox=cblue, right=of x] (a) {attention}; \node[fillbox=cgreen, right=of a] (y) {$Y$};
-  \node[fillbox=cgray, right=12mm of y] (px) {$P X$}; \node[fillbox=cblue, right=of px] (a2) {attention}; \node[fillbox=cgreen, right=of a2] (py) {$P Y$};
-  \draw[flow] (x) -- (a); \draw[flow] (a) -- (y); \draw[flow] (px) -- (a2); \draw[flow] (a2) -- (py);
-\end{tikzpicture}
-\end{center}
-```
 
 <!-- derivation: attention-permutation -->
 $$
 \begin{aligned}
 Q' &= P\,Q, \quad K' = P\,K, \quad V' = P\,V && \text{(definition)} \\
-A' &= \mathrm{softmax}\big(P\,Q K^\top P^\top / \sqrt{d_k}\big) = P\,A\,P^\top && \text{(identity)} \\
-A'\,V' &= P\,A\,P^\top P\,V && \text{(from rows 1 and 2)} \\
+A' &= \mathrm{softmax}\big(P\,Q K^\top P^\top / \sqrt{d_k}\big) && \text{(definition)} \\
+&= P\,A\,P^\top && \text{(identity)} \\
+A'\,V' &= P\,A\,P^\top P\,V && \text{(definition)} \\
 &= P\,(A V) && \text{(identity)}
 \end{aligned}
 $$
@@ -1339,24 +1552,62 @@ $$
 
 * $PE_p \cdot PE_{p+k}$ depends only on $k$ (Demo T2)
 
+## Why Only the Distance Matters
+
+One frequency $\omega$, positions $p$ and $p + k$; the pair (sine, cosine) of each.
+
+<!-- derivation: pe-distance -->
+$$
+\begin{aligned}
+a &= \omega p, \quad b = \omega (p+k) && \text{(let)} \\
+s &= \sin a \sin b + \cos a \cos b && \text{(definition)} \\
+&= \cos(b - a) && \text{(identity)}
+\end{aligned}
+$$
+
+(result) $b - a = \omega k$, so $s = \cos(\omega k)$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \draw (0,0) circle (0.65);
+  \draw[->, thick, cblue] (0,0) -- (20:0.65); \draw[->, thick, corange] (0,0) -- (75:0.65);
+  \node[right, text=cblue] at (20:0.75) {position $p$}; \node[above, text=corange] at (75:0.75) {position $p+k$};
+  \node[anchor=west] at (3.2,0) {angle between them: $\omega k$, whatever $p$ is};
+\end{tikzpicture}
+\end{center}
+```
+
+* Over all frequencies: the dot product depends on $k$ only
+
 # The Transformer
 
 ## Many Heads, Same Cost
 
-**Multi-head attention**: $H$ heads in parallel, each of size $d_k = d / H$, then joined.
+**Multi-head**: $H$ heads of size $d_k = d / H$, then joined.
 
+<!-- nn: nn-multihead -->
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=5mm]
-  \node[fillbox=cgray] (x) {$X$};
-  \node[fillbox=cblue, right=8mm of x, yshift=6mm] (h1) {head 1};
-  \node[fillbox=cgreen, right=8mm of x, yshift=-6mm] (h2) {head $H$};
-  \node[fillbox=corange, right=12mm of x] (c) {concat};
-  \node[fillbox=cgray, right=of c] (o) {$\times W_O$};
-  \draw[flow] (x) -- (h1); \draw[flow] (x) -- (h2); \draw[flow] (h1) -- (c); \draw[flow] (h2) -- (c); \draw[flow] (c) -- (o);
-\end{tikzpicture}
+\resizebox{0.85\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-0.66) -- (0.00,0.00) -- (1.55,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.50,-0.96) -- (1.55,-0.96);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.00,-1.26) -- (0.00,-1.91) -- (1.40,-1.91);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.05,0.00) -- (6.96,0.00) -- (6.96,-0.55);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.05,-0.96) -- (6.10,-0.96);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.20,-1.91) -- (6.96,-1.91) -- (6.96,-1.36);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.83,-0.96) -- (8.73,-0.96);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (0.00,-0.96) {$X$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=3.50cm,minimum height=0.60cm,align=center] at (3.30,-0.00) {head 1: $Q_1,K_1,V_1$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=3.50cm,minimum height=0.60cm,align=center] at (3.30,-0.96) {head 2: $Q_2,K_2,V_2$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=3.80cm,minimum height=0.60cm,align=center] at (3.30,-1.91) {head $H$: $Q_H,K_H,V_H$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.73cm,minimum height=0.81cm,align=center] at (6.96,-0.96) {concat\\$T\times H d_k$};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=1.20cm,minimum height=0.60cm,align=center] at (9.33,-0.96) {$\times W_O$};
+\end{tikzpicture}}
 \end{center}
 ```
+<!-- /nn -->
 
 <!-- derivation: multihead-params -->
 $$
@@ -1367,7 +1618,7 @@ m_{attn} &= 3\,d^2 + d^2 && \text{(definition)}
 \end{aligned}
 $$
 
-(result) $d_k = d / H$: $4 d^2$ for any $H$, 4 096 weights at $d = 32$
+(result) $4 d^2$ for any $H$: 4 096 at $d = 32$
 
 ## What Different Heads Can Do
 
@@ -1417,6 +1668,42 @@ $$
 \end{tikzpicture}
 \end{center}
 ```
+
+## One Block, Line by Line
+
+<!-- nn: nn-block -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.88,0.00) -- (1.28,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (3.36,0.00) -- (3.76,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.77,0.00) -- (6.17,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (6.62,0.00) -- (7.02,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (9.10,0.00) -- (9.50,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (11.78,0.00) -- (12.18,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=cred] (0.00,0.41) -- (0.00,0.76) -- (6.40,0.76) -- (6.40,0.23);
+\draw[->,thick,rounded corners=1.5pt,draw=cred] (6.40,0.23) -- (6.40,0.57) -- (12.41,0.57) -- (12.41,0.23);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.76cm,minimum height=0.81cm,align=center] at (0.00,-0.00) {tokens $X$\\$T\times d$};
+\node[rectangle,rounded corners=2pt,draw=cpurple!80!black,fill=cpurple!15,thick,inner sep=0pt,minimum width=2.08cm,minimum height=0.60cm,align=center] at (2.32,-0.00) {LayerNorm};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=2.01cm,minimum height=0.81cm,align=center] at (4.77,-0.00) {multi-head\\attention};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (6.40,-0.00) {$+$};
+\node[rectangle,rounded corners=2pt,draw=cpurple!80!black,fill=cpurple!15,thick,inner sep=0pt,minimum width=2.08cm,minimum height=0.60cm,align=center] at (8.06,-0.00) {LayerNorm};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=2.28cm,minimum height=0.81cm,align=center] at (10.64,-0.00) {feed-forward\\$d\to4d\to d$};
+\node[circle,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=0.45cm,minimum height=0.45cm,align=center] at (12.41,-0.00) {$+$};
+\node[inner sep=0pt,align=center,text=black!80] at (3.20,0.95) {skip};
+\node[inner sep=0pt,align=center,text=black!80] at (9.40,0.77) {skip};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+| step | equation | shape |
+|:------------------|:------------------------------------------------|:------------:|
+| 1 attend | $x' = x + \mathrm{Attention}(\mathrm{Norm}(x))$ | $T \times d$ |
+| 2 think per token | $y = x' + \mathrm{FFN}(\mathrm{Norm}(x'))$ | $T \times d$ |
+
+* Same shape in and out: blocks stack
 
 ## Weights of One Block
 
@@ -1769,6 +2056,26 @@ AG News: $n$ training articles of four categories (tf-idf with logistic regressi
 * **Vision transformers** [@dosovitskiy2021]: $16 \times 16$ patches as tokens
 * Cost: $O(T^2)$ attention
 
+## Where Transformers Are Used
+
+| domain | token | example |
+|:-----------|:-----------------------|:------------------------------------------|
+| language | piece of a word | chat assistants, translation, code |
+| vision | image patch | Vision Transformer [@dosovitskiy2021] |
+| biology | amino acid | AlphaFold protein structures [@jumper2021] |
+| speech | slice of a spectrogram | transcription |
+| robotics | image patch and action | world models (next part) |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k/\t in {0/words,1/patches,2/amino acids,3/audio frames} { \node[fillbox=cgray, minimum width=2.2cm] (a\k) at (2.7*\k,0) {\t}; }
+  \node[fillbox=cblue, minimum width=10.3cm] (b) at (4.05,-1.1) {one architecture: a set of tokens with positions};
+  \foreach \k in {0,1,2,3} { \draw[flow] (a\k) -- (a\k |- b.north); }
+\end{tikzpicture}
+\end{center}
+```
+
 ## DEMO T3--T4: `07_transformer.ipynb`
 
 Demo 12g: block weights, memory at lag 100, order, forecasting, text, learning curve.
@@ -1810,29 +2117,128 @@ Cover half of a photograph of a dog in a park and ask what is there.
 * A painter must invent every blade of grass: much of that is unpredictable
 * A listener only needs "the dog's hind legs, on grass": the **meaning**
 
-## The Three Networks
+## JEPA or Transformer?
+
+They answer different questions: a **transformer** is a network; **JEPA** is what we ask a network to predict.
+
+<!-- nn: nn-targets -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (1.17,0.00) -- (1.91,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.11,0.00) -- (4.71,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.38,0.00) -- (8.08,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (1.19,-1.16) -- (1.91,-1.16);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.11,-1.16) -- (4.95,-1.16);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.15,-1.16) -- (7.98,-1.16);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (1.31,-2.32) -- (1.91,-2.32);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.11,-2.32) -- (4.95,-2.32);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.15,-2.32) -- (8.00,-2.32);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.33cm,minimum height=0.81cm,align=center] at (0.00,-0.00) {GPT: tokens\\so far};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.81cm,align=center] at (3.01,-0.00) {transformer\\(causal)};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=2.67cm,minimum height=0.81cm,align=center] at (6.05,-0.00) {softmax over\\the vocabulary};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.81cm,align=center] at (9.18,-0.00) {target: the\\next token};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.38cm,minimum height=0.81cm,align=center] at (0.00,-1.16) {MAE: visible\\patches};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.81cm,align=center] at (3.01,-1.16) {transformer\\encoder};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.60cm,align=center] at (6.05,-1.16) {decoder};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=2.40cm,minimum height=0.81cm,align=center] at (9.18,-1.16) {target: the\\hidden pixels};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.62cm,minimum height=0.81cm,align=center] at (0.00,-2.32) {JEPA: context\\patches};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.81cm,align=center] at (3.01,-2.32) {transformer\\encoder};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.60cm,align=center] at (6.05,-2.32) {predictor};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=2.36cm,minimum height=0.81cm,align=center] at (9.18,-2.32) {target: the\\hidden codes};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+* Same blocks in all three rows; the **target** changes
+* JEPA can also use convolutional encoders [@balestriero2025]
+
+## What Changes With the Target
+
+| | next token (GPT) | masked pixels (MAE) | JEPA |
+|:------------------|:------------------|:--------------------|:-----------------------|
+| predicts | a word piece | raw values | a representation |
+| unpredictable detail | spread over words | must be painted | can be dropped |
+| can generate data | yes | yes | no, not without a decoder |
+| collapse risk | none | none | yes: needs a guard |
+| natural use | text, code | pretraining | perception, world models |
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, node distance=4mm]
-  \node[fillbox=cgray, text width=1.9cm] (c) {context patches};
-  \node[fillbox=cblue, text width=2.0cm, right=of c] (f) {context encoder $\theta$};
-  \node[fillbox=cgreen, text width=1.8cm, right=of f] (g) {predictor $\phi$};
-  \node[right=of g] (h) {$\hat{s}$};
-  \node[fillbox=cgray, text width=1.9cm, below=12mm of c] (i) {whole image};
-  \node[fillbox=corange, text width=2.0cm, right=of i] (t) {target encoder $\bar{\theta}$};
-  \node[text width=1.8cm, align=center, right=of t] (k) {keep hidden patches};
-  \node (s) at (h |- k) {$\bar{s}$};
-  \draw[flow] (c) -- (f); \draw[flow] (f) -- (g); \draw[flow] (g) -- (h); \draw[flow] (i) -- (t);
-  \draw[flow] (t) -- (k); \draw[flow] (k) -- (s);
-  \draw[<->, thick, cred] (h) -- node[right] {loss} (s);
-  \draw[flow, dashed] (f) -- node[right] {slow average} (t);
-  \node[note, above=1mm of g] {positions of hidden patches};
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cblue, minimum width=4cm] (a) at (0,0) {target is data: safe, detailed};
+  \node[fillbox=corange, minimum width=4cm] (b) at (6,0) {target is learned: abstract, fragile};
+  \draw[<->, thick] (a) -- (b);
 \end{tikzpicture}
 \end{center}
 ```
 
+## The Three Networks
+
+<!-- nn: nn-jepa -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.74,0.00) -- (1.39,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.22,0.00) -- (4.87,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.47,0.00) -- (8.28,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.62,-2.33) -- (1.50,-2.33);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.11,-2.33) -- (5.07,-2.33);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.27,-2.33) -- (8.28,-2.33);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (8.78,-0.30) -- (8.78,-0.76);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (8.78,-2.03) -- (8.78,-1.57);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75,dashed] (2.81,-0.41) -- (2.81,-1.92);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.49cm,minimum height=0.81cm,align=center] at (0.00,-0.00) {context\\patches};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.82cm,minimum height=0.81cm,align=center] at (2.81,-0.00) {context encoder\\transformer, $\theta$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=2.60cm,minimum height=0.81cm,align=center] at (6.17,-0.00) {predictor\\transformer, $\phi$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (8.78,-0.00) {$\hat s$};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=1.31cm,minimum height=0.81cm,align=center] at (8.78,-1.16) {loss\\$|\hat s-\bar s|$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.23cm,minimum height=0.81cm,align=center] at (0.00,-2.33) {whole\\image};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=2.60cm,minimum height=0.82cm,align=center] at (2.81,-2.33) {target encoder\\transformer, $\bar\theta$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.20cm,minimum height=0.81cm,align=center] at (6.17,-2.33) {keep hidden\\patches};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (8.78,-2.33) {$\bar s$};
+\node[inner sep=0pt,align=center,text=black!80] at (3.20,-1.16) {EMA};
+\node[inner sep=0pt,align=center,text=black!80] at (6.17,0.67) {+ positions of hidden patches};
+\node[inner sep=0pt,align=center,text=black!80] at (2.81,-3.00) {no gradient};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
 * Only the context encoder is kept after training; it is the product
+
+## JEPA Step by Step: the Shapes
+
+Our model on one digit: 16 patches, 8 of them context, 8 hidden.
+
+<!-- derivation: jepa-forward -->
+$$
+\begin{aligned}
+s_C &= f_{\theta}(x_C) && \text{(definition)} \\
+\hat{s}_M &= g_{\phi}(s_C, \mathrm{pos}_M) && \text{(definition)} \\
+\bar{s}_M &= f_{\bar{\theta}}(x)_M && \text{(definition)}
+\end{aligned}
+$$
+
+| quantity | meaning | shape |
+|:------------------|:---------------------------------------|:--------------:|
+| $x$, $x_C$ | all patches, context patches | $16 \times 4$, $8 \times 4$ |
+| $s_C$ | context tokens | $8 \times 32$ |
+| $\hat{s}_M$, $\bar{s}_M$ | predicted and target hidden tokens | $8 \times 32$ |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cgray, minimum width=2cm] (a) at (0,0) {$x_C$: $8 \times 4$};
+  \node[fillbox=cblue, minimum width=2cm] (b) at (3.2,0) {$s_C$: $8 \times 32$};
+  \node[fillbox=cgreen, minimum width=2cm] (c) at (6.4,0) {$\hat{s}_M$: $8 \times 32$};
+  \draw[flow] (a) -- node[above] {$f_\theta$} (b); \draw[flow] (b) -- node[above] {$g_\phi$} (c);
+\end{tikzpicture}
+\end{center}
+```
 
 ## Patches and Multi-Block Masking
 
@@ -1874,7 +2280,7 @@ It receives the context tokens plus one **mask token** per hidden patch, which s
 
 <!-- derivation: ema -->
 $$
-\bar{\theta} \leftarrow \tau\,\bar{\theta} + (1 - \tau)\,\theta \qquad \text{(definition)}
+\bar{\theta}_{n+1} = \tau\,\bar{\theta}_n + (1 - \tau)\,\theta \qquad \text{(definition)}
 $$
 
 $\theta$: context encoder weights; $\bar{\theta}$: target weights; $\tau = 0.996$.
@@ -1892,6 +2298,31 @@ $\theta$: context encoder weights; $\bar{\theta}$: target weights; $\tau = 0.996
 
 * No gradient reaches $\bar{\theta}$ (**stop-gradient**)
 * Like a textbook revised slowly from the student's notes: stable enough to learn from
+
+## How Slow Is the Slow Copy?
+
+Hold $\theta$ fixed and follow the gap $\delta_n = \bar{\theta}_n - \theta$ after $n$ updates.
+
+<!-- derivation: ema-gap -->
+$$
+\begin{aligned}
+\delta_{n+1} &= \tau\,\bar{\theta}_n + (1 - \tau)\,\theta - \theta && \text{(definition)} \\
+&= \tau\,(\bar{\theta}_n - \theta) && \text{(factor)} \\
+&= \tau\,\delta_n && \text{(definition)}
+\end{aligned}
+$$
+
+So $\delta_n = \tau^n \delta_0$; half of the gap is left when $n = \ln 0.5 / \ln \tau$, that is 172.9 steps at $\tau = 0.996$ (Demo J4).
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k/\h in {0/1.2,1/0.6,2/0.3,3/0.15} { \fill[corange!70] (1.6*\k,0) rectangle (1.6*\k+0.8,\h); }
+  \foreach \k/\t in {0/{0},1/{173},2/{346},3/{519 steps}} { \node[below] at (1.6*\k+0.4,0) {\t}; }
+  \node[anchor=west] at (6.6,0.7) {gap $\delta_n$};
+\end{tikzpicture}
+\end{center}
+```
 
 ## The Loss
 
@@ -1915,6 +2346,40 @@ $M$: hidden patches; $\hat{s}_i$: predictor output; $\bar{s}_i$: target token (e
 
 * I-JEPA uses the squared distance, V-JEPA the absolute one [@assran2025]
 * The goal moves while we learn: the value of $L$ is **not** a progress meter
+
+## What the Gradient of the Loss Says
+
+With the prediction (0.6, 0.1) and target (1.0, -0.5): one hidden token, $|M| = 1$, $d = 2$.
+
+<!-- derivation: l1-gradient -->
+$$
+\begin{aligned}
+\frac{\partial L}{\partial \hat{s}_{ij}} &= \frac{1}{|M|\,d}\, \mathrm{sign}(\hat{s}_{ij} - \bar{s}_{ij}) && \text{(chain rule)}
+\end{aligned}
+$$
+
+| entry | $\hat{s} - \bar{s}$ | gradient | the update moves $\hat{s}$ |
+|:-----:|:-------------------:|:--------:|:--------------------------:|
+| 1 | $-0.4$ | $-0.5$ | up |
+| 2 | $+0.6$ | $+0.5$ | down |
+
+
+* The slope has the same size for every error: see the next frame
+
+## The Absolute Loss and Its Slope
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[->] (-3,0) -- (3,0) node[right] {$\hat{s} - \bar{s}$};
+  \draw[thick, cblue] (-2.2,1.6) -- (0,0) -- (2.2,1.6) node[right] {loss};
+  \draw[thick, corange] (-2.2,-0.7) -- (0,-0.7); \draw[thick, corange] (0,0.7) -- (2.2,0.7);
+  \node[text=corange, anchor=north] at (-1.1,-0.8) {slope $-1$}; \node[text=corange, anchor=west] at (2.3,0.7) {slope $+1$};
+\end{tikzpicture}
+\end{center}
+```
+
+* The absolute value pushes equally hard on small and large errors
 
 ## One Training Step
 
@@ -1948,8 +2413,8 @@ Two numbers per token: target $\bar{s} = (1.0, -0.5)$, prediction $\hat{s} = (0.
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[font=\scriptsize, node distance=4mm]
-  \draw[->] (0,0) -- (7,0); \foreach \x/\t in {1/0.500, 1.2/{}, 6/0.700} {\draw (\x,0.08) -- (\x,-0.08) node[below] {\t};}
-  \fill[corange] (1,0) circle (2pt) node[above] {$\bar{\theta}$}; \fill[cblue] (6,0) circle (2pt) node[above] {$\theta$};
+  \draw[->] (0,0) -- (7,0); \foreach \x/\t in {1/0.500, 6/0.700} {\draw (\x,0.08) -- (\x,-0.08) node[below] {\t};}
+  \fill[corange] (1,0) circle (2pt) node[left=1mm] {$\bar{\theta}$}; \fill[cblue] (6,0) circle (2pt) node[above] {$\theta$};
   \draw[flow, cred] (1,0.45) -- node[above] {$+0.4\%$ of the gap} (2.2,0.45);
 \end{tikzpicture}
 \end{center}
@@ -1977,6 +2442,31 @@ A constant representation makes the loss zero and says nothing about the image.
 * Two meters: **std** of the embeddings over images, and **effective rank** (directions in use)
 * Guards: stop-gradient, a slow target, a predictor [@assran2023]
 
+## Why Collapse Wins the Loss
+
+Let both networks ignore the image: every token becomes the same constant $\kappa$.
+
+<!-- derivation: collapse-zero -->
+$$
+\begin{aligned}
+L &= \frac{1}{|M|\,d} \sum_{i \in M} \sum_{j=1}^{d} |\kappa - \kappa| && \text{(assumption)} \\
+&= 0 && \text{(identity)}
+\end{aligned}
+$$
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cgray, minimum width=2cm] (a) at (0,0.55) {image of a 3};
+  \node[fillbox=cgray, minimum width=2cm] (b) at (0,-0.55) {image of a 7};
+  \node[fillbox=cred, minimum width=2.4cm] (k) at (4.4,0) {same code $\kappa$};
+  \draw[flow] (a.east) -- (k.170); \draw[flow] (b.east) -- (k.190);
+\end{tikzpicture}
+\end{center}
+```
+
+* The global minimum of $L$ is useless: something outside $L$ must forbid it
+
 ## Collapse, Measured
 
 ![](plots/12/j2_collapse.pdf)
@@ -1999,6 +2489,84 @@ Instead of a slow copy, penalise the shape of the embedding cloud.
 
 * **LeJEPA** pushes embeddings towards an isotropic Gaussian: no EMA, no stop-gradient [@balestriero2025]
 * Our simpler variance penalty hurt: rank 3.9, accuracy 0.68 (200 labels)
+
+## LeJEPA: the Architecture
+
+<!-- nn: nn-lejepa -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (1.18,0.00) -- (1.98,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (1.07,-2.05) -- (1.98,-2.05);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.12,0.00) -- (4.92,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (4.12,-2.05) -- (4.92,-2.05);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.92,0.00) -- (8.02,0.00) -- (8.02,-0.61);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.92,-2.05) -- (8.02,-2.05) -- (8.02,-1.44);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.42,-2.35) -- (5.42,-3.06) -- (6.85,-3.06);
+\draw[-,thick,rounded corners=1.5pt,draw=black!75,dashed] (3.05,-0.41) -- (3.05,-1.64);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.35cm,minimum height=0.81cm,align=center] at (0.00,-0.00) {view 1\\(global crop)};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=2.14cm,minimum height=0.81cm,align=center] at (0.00,-2.05) {view $V$\\(local crop)};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.15cm,minimum height=0.81cm,align=center] at (3.05,-0.00) {encoder $\theta$\\+ projector};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=2.15cm,minimum height=0.81cm,align=center] at (3.05,-2.05) {encoder $\theta$\\+ projector};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (5.42,-0.00) {$z_1$};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (5.42,-2.05) {$z_V$};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=2.60cm,minimum height=0.83cm,align=center] at (8.02,-1.02) {prediction loss\\$\|\mu - z_v\|^2$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=2.34cm,minimum height=0.81cm,align=center] at (8.02,-3.06) {SIGReg\\$z_v \approx \mathcal N(0,I)$};
+\node[inner sep=0pt,align=center,text=black!80] at (3.52,-1.02) {shared};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+* One encoder, several views; **no** target network, predictor or stop-gradient
+* Prediction: every view should agree with the mean $\mu$ of the global views [@balestriero2025]
+
+## SIGReg, Step by Step
+
+| step | what | formula |
+|:----:|:------------------------------|:---------------------------------------------------|
+| 1 | project on a random unit direction $a$ | $u_n = a^\top z_n$, $n = 1..N$ |
+| 2 | summarise the $N$ numbers | $\varphi_N(t) = \frac{1}{N} \sum_{n} e^{\mathrm{i} t u_n}$ |
+| 3 | what N(0,1) would give | $\varphi(t) = e^{-t^2/2}$ |
+| 4 | weighted distance | $T_a = \int |\varphi_N(t) - \varphi(t)|^2 \, e^{-t^2/2} \, dt$ |
+| 5 | average over directions | $\mathrm{SIGReg} = \frac{1}{|A|} \sum_{a \in A} T_a$ |
+| 6 | total loss | $(1 - \lambda)\, L_{pred} + \lambda\, \mathrm{SIGReg}$ |
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \x/\y in {-0.6/0.2,-0.2/0.5,0.3/0.3,0.5/-0.3,-0.3/-0.4,0.1/-0.1,0.6/0.15} { \fill[cblue] (\x,\y) circle (1.5pt); }
+  \draw[->, thick, corange] (-1,-0.6) -- (1,0.6) node[right] {$a$};
+  \draw[flow] (1.8,0) -- node[above] {project} (3.3,0);
+  \draw (3.8,-0.4) -- (7.8,-0.4);
+  \foreach \x in {4.6,5.1,5.4,5.7,5.9,6.2,6.8} { \fill[cblue] (\x,-0.4) circle (1.5pt); }
+  \draw[thick, cgray] plot[domain=3.9:7.7, samples=40] (\x, {-0.4+0.9*exp(-(\x-5.8)^2)});
+\end{tikzpicture}
+\end{center}
+```
+
+* The paper's code also multiplies $T_a$ by $N$; here we omit the factor
+
+## SIGReg by Hand: Complete Collapse
+
+All embeddings 0: every projection is 0, so $\varphi_N(t) = 1$.
+
+| step | $T$ equals | why |
+|:----:|:------------------------------------------------------------|:-----------------------|
+| 1 | $\int (1 - e^{-t^2/2})^2\, e^{-t^2/2}\, dt$ | substitute |
+| 2 | $\int \big(e^{-t^2/2} - 2 e^{-t^2} + e^{-3t^2/2}\big)\, dt$ | expand the square |
+| 3 | $\sqrt{2\pi} - 2\sqrt{\pi} + \sqrt{2\pi/3}$ | $\int e^{-c t^2} dt = \sqrt{\pi / c}$ |
+
+(result) $T = 0.4089$
+
+* The largest value a cloud of zeros can give; see it measured next
+
+## SIGReg, Measured
+
+![](plots/12/j4_sigreg.pdf){width=95%}
+
+* Measured: Gaussian 0.002, one line 0.156, twice as wide 0.246, collapsed 0.409 (Demo J4)
 
 ## Few Labels: Does It Help?
 
@@ -2047,6 +2615,56 @@ Add an **action** to the predictor: it forecasts the representation of the next 
 * V-JEPA 2: video pretraining, then an action-conditioned predictor used to plan robot motions [@assran2025]
 * Choosing actions from predicted outcomes is the question of Class 13
 
+## Planning With a World Model
+
+<!-- nn: nn-worldmodel -->
+```{=latex}
+\begin{center}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.8mm]}]
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (0.94,0.00) -- (2.04,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (3.56,0.00) -- (4.66,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (5.66,0.00) -- (6.76,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (7.64,-0.91) -- (7.64,-0.30);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (8.51,0.00) -- (10.44,0.00);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75] (10.95,-0.30) -- (10.95,-0.81);
+\draw[->,thick,rounded corners=1.5pt,draw=black!75,dashed] (9.61,-1.21) -- (8.51,-1.21);
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.87cm,minimum height=0.81cm,align=center] at (0.00,-0.00) {frames up\\to $t$};
+\node[rectangle,rounded corners=2pt,draw=cblue!80!black,fill=cblue!15,thick,inner sep=0pt,minimum width=1.53cm,minimum height=0.60cm,align=center] at (2.80,-0.00) {encoder};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.00cm,minimum height=0.60cm,align=center] at (5.16,-0.00) {$s_t$};
+\node[rectangle,rounded corners=2pt,draw=cgreen!80!black,fill=cgreen!15,thick,inner sep=0pt,minimum width=1.74cm,minimum height=0.60cm,align=center] at (7.64,-0.00) {predictor};
+\node[rectangle,rounded corners=2pt,draw=cgray!80!black,fill=cgray!15,thick,inner sep=0pt,minimum width=1.01cm,minimum height=0.60cm,align=center] at (10.95,-0.00) {$\hat s_{t+1}$};
+\node[rectangle,rounded corners=2pt,draw=corange!80!black,fill=corange!15,thick,inner sep=0pt,minimum width=1.75cm,minimum height=0.60cm,align=center] at (7.64,-1.21) {action $a_t$};
+\node[rectangle,rounded corners=2pt,draw=cred!80!black,fill=cred!15,thick,inner sep=0pt,minimum width=2.68cm,minimum height=0.81cm,align=center] at (10.95,-1.21) {distance to the\\goal code $s_g$};
+\node[inner sep=0pt,align=center,text=black!80] at (9.06,-1.02) {search};
+\end{tikzpicture}}
+\end{center}
+```
+<!-- /nn -->
+
+* Try action sequences in the **latent** space; keep the one that ends nearest the goal code
+* No pixel is ever generated
+
+## Where JEPA Is Used
+
+:::: {.columns}
+::: {.column width="58%"}
+| model | use |
+|:------------|:-----------------------------|
+| I-JEPA | image features |
+| V-JEPA 2 | understand and anticipate actions in video |
+| V-JEPA 2-AC | robot pick and place by planning |
+| LeJEPA | pretrain on your own domain |
+:::
+::: {.column width="40%"}
+![](../assets/clips/12/robot-arm.png){width=100%}
+
+\tiny Photo: Auledas, CC BY-SA 4.0 (illustration, not the paper's robot)
+:::
+::::
+
+* V-JEPA 2: over 1 million hours of video, then under 62 hours of robot video [@assran2025]; research stage, not a product
+
 ## Who Else Teaches This
 
 * NYU Deep Learning (LeCun, Canziani): energy-based models and joint embeddings
@@ -2063,9 +2681,26 @@ Add an **action** to the predictor: it forecasts the representation of the next 
 \end{center}
 ```
 
-## DEMO J1--J3: `09_jepa.ipynb`
+## Watch: LeCun's Bet on JEPA
 
-Demo 12i: masks and weights, training, collapse, probe with few labels, token similarity, noise.
+Two videos by Welch Labs, playlist *JEPA with Yann LeCun*:
+
+* [Part 1](https://www.youtube.com/watch?v=kYkIdXwW2AE): `youtube.com/watch?v=kYkIdXwW2AE`
+* [Part 2](https://www.youtube.com/watch?v=v_jDvpEGTIg): `youtube.com/watch?v=v_jDvpEGTIg`
+* [Whole playlist](https://www.youtube.com/playlist?list=PLiaHhY2iBX9jvs1AWv323J0k3YtbLTI8b): `PLiaHhY2iBX9jvs1AWv323J0k3YtbLTI8b`
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \k/\t in {0/Part 1,1/Part 2} { \node[fillbox=cred, minimum width=3cm, minimum height=1cm] (v\k) at (4*\k,0) {$\blacktriangleright$ \t}; }
+  \draw[flow] (v0) -- (v1);
+\end{tikzpicture}
+\end{center}
+```
+
+## DEMO J1--J4: `09_jepa.ipynb`
+
+Demo 12i: masks and weights, training, collapse, probe with few labels, token similarity, noise, SIGReg.
 
 # Choosing and Using
 
@@ -2160,29 +2795,39 @@ Demo 12i: masks and weights, training, collapse, probe with few labels, token si
 
 :::: {.columns}
 ::: {.column width="50%"}
-\fontsize{5.5}{6.4}\selectfont\setlength{\parskip}{2.5pt}
+\fontsize{5}{5.8}\selectfont\setlength{\parskip}{1.8pt}
+
+Assran, Mahmoud, Quentin Duval, Ishan Misra, et al. 2023. “Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture.” IEEE Conference on Computer Vision and Pattern Recognition.
+
+Assran, Mido, Adrien Bardes, David Fan, Quentin Garrido, et al. 2025. “V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning.” arXiv Preprint arXiv:2506.09985.
 
 Ba, Jimmy Lei, Jamie Ryan Kiros, and Geoffrey E. Hinton. 2016. “Layer Normalization.” arXiv Preprint arXiv:1607.06450.
 
 Bahdanau, Dzmitry, Kyunghyun Cho, and Yoshua Bengio. 2015. “Neural Machine Translation by Jointly Learning to Align and Translate.” International Conference on Learning Representations.
 
+Balestriero, Randall, and Yann LeCun. 2025. “LeJEPA: Provable and Scalable Self-Supervised Learning without the Heuristics.” arXiv Preprint arXiv:2511.08544.
+
 Cho, Kyunghyun, Bart van Merriënboer, Çağlar Gülçehre, et al. 2014. “Learning Phrase Representations Using RNN Encoder-Decoder for Statistical Machine Translation.” Conference on Empirical Methods in Natural Language Processing, 1724–34.
+
+Dawid, Anna, and Yann LeCun. 2023. “Introduction to Latent Variable Energy-Based Models: A Path towards Autonomous Machine Intelligence.” arXiv Preprint arXiv:2306.02572.
 
 Dosovitskiy, Alexey, Lucas Beyer, Alexander Kolesnikov, et al. 2021. “An Image Is Worth 16x16 Words: Transformers for Image Recognition at Scale.” International Conference on Learning Representations.
 
 Elman, Jeffrey L. 1990. “Finding Structure in Time.” Cognitive Science 14 (2): 179–211.
 
+:::
+::: {.column width="50%"}
+\fontsize{5}{5.8}\selectfont\setlength{\parskip}{1.8pt}
+
 Gers, Felix A., Jürgen Schmidhuber, and Fred Cummins. 2000. “Learning to Forget: Continual Prediction with LSTM.” Neural Computation 12 (10): 2451–71.
 
 Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. Deep Learning. MIT Press.
 
-:::
-::: {.column width="50%"}
-\fontsize{5.5}{6.4}\selectfont\setlength{\parskip}{2.5pt}
-
 He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016. “Deep Residual Learning for Image Recognition.” IEEE Conference on Computer Vision and Pattern Recognition, 770–78.
 
 Hochreiter, Sepp, and Jürgen Schmidhuber. 1997. “Long Short-Term Memory.” Neural Computation 9 (8): 1735–80.
+
+Jumper, John, Richard Evans, Alexander Pritzel, et al. 2021. “Highly Accurate Protein Structure Prediction with AlphaFold.” Nature 596: 583–89. https://doi.org/10.1038/s41586-021-03819-2.
 
 Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. 2012. “ImageNet Classification with Deep Convolutional Neural Networks.” Advances in Neural Information Processing Systems 25: 1097–105.
 

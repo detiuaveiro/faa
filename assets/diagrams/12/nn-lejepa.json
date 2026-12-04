@@ -1,0 +1,13 @@
+{"gap":[0.8,0.2],"nodes":[
+{"id":"v1","at":[0,0],"text":"view 1\n(global crop)","role":"data"},
+{"id":"v2","at":[0,2],"text":"view $V$\n(local crop)","role":"data"},
+{"id":"e1","at":[1,0],"text":"encoder $\\theta$\n+ projector","role":"layer"},
+{"id":"e2","at":[1,2],"text":"encoder $\\theta$\n+ projector","role":"layer"},
+{"id":"z1","at":[2,0],"text":"$z_1$","role":"data"},
+{"id":"z2","at":[2,2],"text":"$z_V$","role":"data"},
+{"id":"inv","at":[3,1],"text":"prediction loss\n$\\|\\mu - z_v\\|^2$","role":"loss"},
+{"id":"sig","at":[3,3],"text":"SIGReg\n$z_v \\approx \\mathcal N(0,I)$","role":"attn"}],
+"edges":[
+{"from":"v1","to":"e1"},{"from":"v2","to":"e2"},{"from":"e1","to":"z1"},{"from":"e2","to":"z2"},
+{"from":"z1","to":"inv","route":"hv"},{"from":"z2","to":"inv","route":"hv"},
+{"from":"z2","to":"sig","route":"vh"},{"from":"e1","to":"e2","dashed":true,"head":false,"label":"shared"}]}
