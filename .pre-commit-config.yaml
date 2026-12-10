@@ -20,6 +20,8 @@
 # Install with: pre-commit install
 # Run over everything once: pre-commit run --all-files
 
+default_install_hook_types: [pre-commit, commit-msg]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -76,3 +78,13 @@ repos:
         language: system
         files: '(\.md$|\.tex$|\.bib$|Makefile|Makefile\.inc|config\.yml|defaults\.yml)$'
         pass_filenames: false
+
+  # Local only. AI attribution is switched off for this project (author credit is the user's):
+  # delete any `Co-Authored-By: Claude|anthropic` or `Generated with Claude` line from the message.
+  - repo: local
+    hooks:
+      - id: strip-ai-attribution
+        name: strip AI attribution from the commit message
+        entry: sed -i -e '/^Co-Authored-By:.*\(Claude\|anthropic\)/Id' -e '/Generated with .*Claude/Id'
+        language: system
+        stages: [commit-msg]
