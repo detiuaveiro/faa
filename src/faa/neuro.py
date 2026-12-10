@@ -6,6 +6,7 @@ playing the game, and pyBlindOpt searches (JADE, DE, EGWO) from an OBLESA (or So
 perfect agent.
 """
 
+import typing
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -100,7 +101,8 @@ def evolve(fitness, dim: int, *, algo: str = "jade", init: str = "oblesa", pop: 
         aligned.canonicalise(pop, pop[0].copy(), sizes)
         callbacks.insert(0, aligned.Canonicalise(sizes))
     if mutate == "ess":  # optional: replace the worst 20% by ESS points in unexplored space after 8 stale epochs
-        callbacks.append(bo.callback.EmptySpaceMutation(bounds, fraction=0.2, seed=seed, trigger=bo.callback.StagnationTrigger(patience=8)))
+        cb = typing.cast(typing.Any, bo.callback)  # EmptySpaceMutation is in the pyBlindOpt git head, not in the 0.6 release
+        callbacks.append(cb.EmptySpaceMutation(bounds, fraction=0.2, seed=seed, trigger=cb.StagnationTrigger(patience=8)))
     if patience:
         callbacks.append(bo.callback.PatienceStopping(patience=patience, min_delta=1e-6))
     common: dict = dict(population=pop, n_iter=n_iter, n_jobs=n_jobs, seed=seed, callback=callbacks)
