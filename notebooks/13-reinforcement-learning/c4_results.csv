@@ -1,0 +1,31 @@
+arm,seed,stage,fitness,ab4_w,ab4_d,ab4_l,ab6_w,ab6_d,ab6_l,source
+classic JADE,0,S1,-0.5691,14,5,79,11,8,79,curr_jade_0.log
+classic JADE,0,S2 r1,-0.6997,20,7,71,11,16,71,curr_jade_0.log
+classic JADE,0,S2 r2,-0.6854,21,5,72,17,2,79,curr_jade_0.log
+classic JADE,0,S2 r3,-0.805,23,4,71,16,10,72,curr_jade_0.log
+classic JADE,0,S3,0.6459,23,7,68,14,11,73,curr_jade_0.log
+classic EGWO,0,S1,-0.5774,12,4,82,9,8,81,curr_egwo_0.log
+classic EGWO,0,S2 r1,-0.7022,16,9,73,13,9,76,curr_egwo_0.log
+classic EGWO,0,S2 r2,-0.634,17,9,72,10,10,78,curr_egwo_0.log
+classic EGWO,0,S2 r3,-0.8108,26,3,69,10,11,77,curr_egwo_0.log
+classic EGWO,0,S3,0.6378,26,7,65,20,8,70,curr_egwo_0.log
+regret JADE,0,S1,-0.5691,14,5,79,11,8,79,regret_jade_0.log
+regret JADE,0,S4 r1,0.1063,12,3,83,2,1,95,regret_jade_0.log
+regret JADE,0,S4 r2,0.0954,21,7,70,19,10,69,regret_jade_0.log
+regret JADE,0,S4 r3,0.0948,6,1,91,1,5,92,regret_jade_0.log
+regret JADE,0,final,0.1014,33,2,63,20,10,68,regret_jade_0.log
+regret JADE,1,S1,-0.5762,10,2,86,15,6,77,regret_jade_1.log
+regret JADE,1,S4 r1,0.1088,16,7,75,11,9,78,regret_jade_1.log
+regret JADE,1,S4 r2,0.0702,25,6,67,19,10,69,regret_jade_1.log
+regret JADE,1,S4 r3,0.0907,6,1,91,3,3,92,regret_jade_1.log
+regret JADE,1,final,0.053,23,10,65,18,7,73,regret_jade_1.log
+JEPA head after,0,S1,-0.3918,0,1,97,0,0,98,s2_after_jade_0.log
+JEPA head after,0,S2 r1,-0.2185,0,0,98,0,1,97,s2_after_jade_0.log
+JEPA head after,0,S2 r2,-0.3167,0,0,98,0,0,98,s2_after_jade_0.log
+JEPA head after,0,S2 r3,-0.4248,0,0,98,1,0,97,s2_after_jade_0.log
+JEPA head after,0,S3,1.0551,3,0,95,0,0,98,s2_after_jade_0.log
+JEPA head after+col,0,S1,-0.5591,17,3,78,8,2,88,s2_aftercol_jade_0.log
+JEPA head after+col,0,S2 r1,-0.83,8,5,85,5,5,88,s2_aftercol_jade_0.log
+JEPA head after+col,0,S2 r2,-0.864,16,3,79,6,3,89,s2_aftercol_jade_0.log
+JEPA head after+col,0,S2 r3,-0.9035,11,4,83,4,4,90,s2_aftercol_jade_0.log
+JEPA head after+col,0,S3,0.6388,26,5,67,10,5,83,s2_aftercol_jade_0.log

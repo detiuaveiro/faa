@@ -87,7 +87,30 @@ A repository (or a zip) with:
 
 Every figure has a caption and is discussed in the text. Save the figures in the repository and link them from the `README.md`.
 
-**Assessment.** We look at: the quality of the justifications; the correctness of the methodology (no leakage, a baseline, a spread); the quality and the use of the plots; the five classes represented honestly; the conclusions supported by the numbers; reproducibility.
+## Grading
+
+The project is evaluated on a 0--20 scale, with the following criteria:
+
+| Criteria | Description | Weight |
+| :------- | :---------- | -----: |
+| **Methodology** | Evaluation protocol: split and folds, metrics that match the problem, baseline, spread of the results, preprocessing fitted inside each fold, tuning on validation data only, no leakage. | 0.25 |
+| **Learners** | The five classes represented honestly: one learner per class, the evolutionary learner is *learned* by evolution, hyper-parameters and search space justified, tuning cost reported. | 0.20 |
+| **Data and Plots** | Data visualization that leads to decisions; the mandatory plots (pipeline diagram, comparison with spread, diagnostics, learning or validation curve), captions, and discussion in the text. | 0.20 |
+| **Conclusions** | Conclusions supported by the numbers: error analysis, hypotheses confirmed or rejected, limits, and next steps. | 0.20 |
+| **Reproducibility** | Code runs top to bottom with the course environment, fixed seeds, pinned dependencies, clean notebook or modules, organized repository. | 0.10 |
+| **Report** | Clarity and completeness of the `README.md` (the five sections), identification, and linked figures. | 0.05 |
+
+## Mandatory Deductions
+
+The following deductions MUST be applied strictly if the specific issues are found in the submission. Deduct the specified points from the appropriate criterion:
+
+* **Data leakage**: deduct 0.10 to 0.20 from Methodology if any statistic (scaler, imputer, encoder, feature selection) is fitted outside the training part of each fold, or if the test set is used for tuning.
+* **No baseline or no spread**: deduct 0.10 from Methodology for each of the two that is missing (baseline, spread over folds or seeds).
+* **Missing class**: deduct 0.10 from Learners for each class not represented by a learner of that class (a tuned model optimized by evolution is not an evolutionary learner).
+* **Missing mandatory plot**: deduct 0.05 from Data and Plots for each missing mandatory plot (at most 0.20).
+* **Unpinned or missing dependencies**: deduct 0.05 from Reproducibility if package dependencies use '>=', '>' or have no version limit, or if an imported library is not listed.
+* **No seeds**: deduct 0.05 from Reproducibility if the random seeds are not fixed.
+* **Missing README sections**: deduct 0.02 from Report for each of the five required sections that is missing.
 
 # 6. Dates
 

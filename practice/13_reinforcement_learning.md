@@ -4,7 +4,7 @@ title: "Lab 13 — Reinforcement Learning, Built from Scratch"
 
 # Overview
 
-**Class 13 · Topic 10.** Lecture: `slides/13_reinforcement_learning.pdf`. Demo notebooks in `notebooks/13-reinforcement-learning/`: `01_tabular.ipynb`, `02_mixed_spaces.ipynb`, `03_deep_rl.ipynb`, `04_neuroevolution.ipynb` and `05_continuous.ipynb`.
+**Class 13 · Topic 10.** Lecture: `slides/13_reinforcement_learning.pdf`. Demo notebooks in `notebooks/13-reinforcement-learning/`: `01_tabular.ipynb`, `02_games_discrete.ipynb`, `03_mixed_spaces.ipynb`, `04_deep_rl.ipynb`, `05_neuroevolution.ipynb` and `06_continuous.ipynb`.
 
 **Notebook for this lab:** `notebooks/13-reinforcement-learning/lab13_reinforcement_learning.ipynb`, with helpers in `lab13_utils.py` (same folder, do not edit). Replace every `raise NotImplementedError`.
 
@@ -48,14 +48,14 @@ Implement `dqn_target` and `discounted_returns`.
 
 1. Why does the second transition of the example have a smaller target?
 
-# Part D — Neuroevolution
+# Part D — Neuroevolution of a Tic-tac-toe Player
 
-Implement `policy` and `fitness` for the 49 weights, then run the search from an OBLESA population.
+Implement `scores` (the 11-6-1 cell network, 79 weights) and `fitness` (the share of positions without an optimal move), then run the search.
 
-1. Why is the return on new starting states the number to report?
+1. Why is the exact lost share of the game tree a better number than the games played?
 
-# Part E — Few or Many Starts, at Home
+# Part E — Fitness Against Opponents, at Home
 
-Evolve with 1 and with 10 training starts and test both on 50 new ones.
+Evolve with the games lost against the tactician as fitness, then with `ttt_evo.Perfect` (the whole game tree), and judge both champions with `ttt.judge`.
 
-1. Is there a gap? Compare with the pendulum of `04_neuroevolution.ipynb`.
+1. Which positions does the first fitness never show to the agent?

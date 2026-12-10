@@ -1,0 +1,5 @@
+probe,jepa,recon_ae,random,raw_planes
+win here,0.137,0.147,0.114,0.203
+must block,0.199,0.178,0.164,0.295
+rollout outcome,0.331,0.363,0.292,0.415
+solver sign,0.395,0.418,0.349,0.548
