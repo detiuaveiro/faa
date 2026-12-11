@@ -5,27 +5,27 @@ bibliography: "references.bib"
 suppress-bibliography: true
 toc: true
 toc-depth: 1
-section-titles: false
+section-titles: true
 themeoptions:
-  - sectionpage=none
   - numbering=fraction
   - progressbar=frametitle
 ---
 
-# The Problem
+# Reinforcement Learning
 
 ## Roadmap of the Class
 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[font=\scriptsize]
-  \node[fillbox=cblue, text width=2.9cm] (a) at (0,1.3) {1. the problem: MDP, return};
-  \node[fillbox=cblue, text width=2.9cm] (b) at (3.5,1.3) {2. tables: value iteration, Q, SARSA; discrete games};
-  \node[fillbox=cgreen, text width=2.9cm] (c) at (7,1.3) {3. one continuous space: bins, tiles; Flappy Bird};
-  \node[fillbox=corange, text width=2.9cm] (d) at (7,0) {4. networks in Keras 3: DQN, policy gradient, actor-critic};
-  \node[fillbox=cred, text width=2.9cm] (e) at (3.5,0) {5. neuroevolution of small game agents};
-  \node[fillbox=cgray, text width=2.9cm] (f) at (0,0) {6. choosing and reporting};
-  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+  \node[fillbox=cblue, text width=2.0cm] (a) at (0,1.3) {1. RL and the games};
+  \node[fillbox=cblue, text width=2.0cm] (b) at (2.5,1.3) {2. Q-learning, SARSA, double Q};
+  \node[fillbox=cgreen, text width=2.0cm] (c) at (5,1.3) {3. one continuous space};
+  \node[fillbox=corange, text width=2.0cm] (d) at (7.5,1.3) {4. DQN};
+  \node[fillbox=corange, text width=2.0cm] (e) at (7.5,0) {5. policy gradients, PPO};
+  \node[fillbox=cred, text width=2.0cm] (f) at (5,0) {6. neuroevolution};
+  \node[fillbox=cgray, text width=2.0cm] (g) at (2.5,0) {7. choosing and reporting};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f); \draw[flow] (f)--(g);
 \end{tikzpicture}
 \end{center}
 ```
@@ -205,7 +205,109 @@ The restaurant problem: return to the good one you know, or try a new one?
 \end{center}
 ```
 
-# Discrete States, Discrete Actions
+# The Games
+
+## The Games of the Class
+
+| world | state | action | reward | space |
+|:------------------|:------------------------|:--------------------|:---------------------|:------------------|
+| cliff walk | cell of a grid | 4 moves | $-1$; cliff $-100$ | disc., disc. |
+| putting | distance to the hole | strength in $[0, 1]$ | $-1$ per stroke | disc., cont. |
+| mountain car | position, speed | left, none, right | $-1$ per step | cont., disc. |
+| pendulum | angle, speed | torque in $[-2, 2]$ | minus the pose cost | cont., cont. |
+| tic-tac-toe | 9 cells | a free cell | win, draw, loss | disc., disc. |
+| Battleship | shots and hits | one of 100 cells | shots to sink the fleet | disc., disc. |
+| Connect Four | 42 cells | one of 7 columns | win, draw, loss | disc., disc. |
+| Flappy Bird | height, speed, pipe | flap or not | frames survived | cont., disc. |
+| Frogger | cars near the frog | 5 moves | lanes crossed | cont., disc. |
+
+## Toy Worlds
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, scale=0.8]
+  % cliff walk
+  \foreach \x in {0,...,5} {\foreach \y in {0,...,2} {\draw[gray!60] (\x*0.5,\y*0.5) rectangle ++(0.5,0.5);}}
+  \foreach \x in {1,...,4} {\fill[cred!50] (\x*0.5,0) rectangle ++(0.5,0.5);}
+  \node at (0.25,0.25) {S}; \node at (2.75,0.25) {G}; \node[note] at (1.5,-0.35) {cliff walk};
+  % putting
+  \draw (4.2,0.6) -- (7.2,0.6); \fill (4.2,0.6) circle (2pt); \fill[corange] (6.6,0.7) circle (2.5pt);
+  \draw[flow, cblue] (6.5,0.9) to[bend right=30] (4.3,0.8); \node[note] at (5.7,-0.35) {putting};
+  % mountain car
+  \draw[thick] plot[domain=-1.2:0.6, samples=40] ({8.6+\x*1.4}, {0.4*sin(3*\x r)+0.7});
+  \fill[corange] (8.0,0.4) circle (2.5pt); \node[note] at (9.0,-0.35) {mountain car};
+  % pendulum
+  \fill (11.3,1.0) circle (1.5pt); \draw[very thick, corange] (11.3,1.0) -- (11.6,0.35) circle (2.5pt);
+  \draw[dashed, cgreen] (11.3,1.0) -- (11.3,1.6); \node[note] at (11.3,-0.35) {pendulum};
+\end{tikzpicture}
+\end{center}
+```
+
+* Small enough to see the whole value function, or one trajectory, on a single plot
+* They show the four combinations of discrete and continuous states and actions
+
+## Board Games
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, scale=1.0]
+  % tic-tac-toe
+  \foreach \x in {0,1,2} {\foreach \y in {0,1,2} {\draw[gray!60] (\x*0.6,\y*0.6) rectangle ++(0.6,0.6);}}
+  \node[cblue] at (0.3,1.5) {X}; \node[cred] at (0.9,0.9) {O}; \node[cblue] at (1.5,0.3) {X}; \node[note] at (0.9,-0.4) {tic-tac-toe};
+  % battleship
+  \foreach \x in {0,...,5} {\foreach \y in {0,...,4} {\draw[gray!60] (3.5+\x*0.4,\y*0.4) rectangle ++(0.4,0.4);}}
+  \fill[cred!70] (4.3,1.2) rectangle ++(0.4,0.4); \fill[cred!70] (4.7,1.2) rectangle ++(0.4,0.4); \fill[cblue!30] (5.9,0.4) rectangle ++(0.4,0.4); \fill[cblue!30] (3.5,1.6) rectangle ++(0.4,0.4);
+  \node[note] at (4.7,-0.4) {Battleship: hits red, misses blue};
+  % connect four
+  \foreach \x in {0,...,6} {\foreach \y in {0,...,3} {\draw[gray!60] (7.8+\x*0.4,\y*0.4) circle (0.17);}}
+  \fill[cred] (7.8,0) circle (0.17); \fill[cblue] (8.2,0) circle (0.17); \fill[cred] (8.6,0) circle (0.17); \fill[cblue] (8.6,0.4) circle (0.17); \fill[cred] (9.0,0) circle (0.17);
+  \node[note] at (9.0,-0.5) {Connect Four};
+\end{tikzpicture}
+\end{center}
+```
+
+* Tic-tac-toe: 4520 positions to move in, solved exactly: the yardstick
+* Battleship hides half of the state; Connect Four has $4.5 \times 10^{12}$ positions
+
+## Arcade Games
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, scale=1.25]
+  % flappy bird
+  \fill[cgreen!60] (2.0,0) rectangle ++(0.5,0.7); \fill[cgreen!60] (2.0,1.6) rectangle ++(0.5,0.9);
+  \fill[corange] (0.5,1.1) circle (3pt) node[right=3pt] {bird}; \draw[flow, cblue] (0.5,1.3) -- (0.5,1.7);
+  \node[note] at (1.5,-0.4) {Flappy Bird: flap through the gap};
+  % frogger
+  \foreach \y/\c in {0/cgray,0.5/cblue,1.0/cblue,1.5/cblue} {\fill[\c!25] (5,\y) rectangle ++(3,0.45);}
+  \fill[cred] (5.6,1.05) rectangle ++(0.5,0.3); \fill[cred] (7.0,0.55) rectangle ++(0.5,0.3); \fill[cred] (6.2,1.55) rectangle ++(0.5,0.3);
+  \fill[cgreen] (6.5,0.1) circle (3pt); \draw[flow] (6.5,0.3) -- (6.5,0.7);
+  \node[note] at (6.5,-0.4) {Frogger: cross the lanes};
+\end{tikzpicture}
+\end{center}
+```
+
+* Both are real-time: a new decision every frame, so a bad rule is punished within a second
+* Both are played with a few numbers of the JSON state, never with pixels
+
+## Why These Worlds
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+  \node[fillbox=cblue, text width=2.4cm] (a) at (0,0) {\textbf{toy worlds}\\ every method by hand};
+  \node[fillbox=cgreen, text width=2.4cm] (b) at (3.2,0) {\textbf{board games}\\ tables, then features};
+  \node[fillbox=corange, text width=2.4cm] (c) at (6.4,0) {\textbf{arcade games}\\ tiles, DQN, evolution};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+\end{tikzpicture}
+\end{center}
+```
+
+* Tables on the toy worlds and tic-tac-toe; networks where the table cannot hold the states
+* Each game has an exact or a strong baseline: a solver, a rule, a simple policy
+* The demos let you **play** tic-tac-toe against a trained model, and **watch** a population of birds learn
+
+# Value Functions and Planning
 
 ## The Cliff Walk
 
@@ -395,6 +497,8 @@ $$
 
 * **Analogy**: correct your travel-time estimate with each street driven [@watkins1992]
 
+# Q-Learning
+
 ## Q-Learning: Two Steps by Hand
 
 $\alpha = 0.5$, $\gamma = 0.9$, all $Q = 0$, goal reward $10$.
@@ -433,6 +537,8 @@ $\alpha = 0.5$, $\gamma = 0.9$, all $Q = 0$, goal reward $10$.
 
 * If $s'$ is terminal the target is $r$ alone: there is no future
 * Converges to $Q^*$ if every pair keeps being visited and $\alpha$ shrinks [@watkins1992]
+
+# SARSA
 
 ## SARSA: Learn the Policy You Follow
 
@@ -474,6 +580,8 @@ $$
 
 * Q-learning reaches $V^*$ on the path
 * SARSA moves away from $V^*$: it values the policy that still explores
+
+# Double Q-Learning
 
 ## Maximisation Bias, Measured
 
@@ -557,6 +665,8 @@ Taking the maximum of noisy estimates is biased upwards: the **maximisation bias
 * Sweeps of $\varepsilon$ and $\alpha$
 * By hand on the chain; failure case: a slippery floor
 
+# Tables on Games
+
 ## Games as Worlds: the JSON State
 
 Each game is a server (aigf 1.3.1); an agent reads a JSON state and answers with a JSON action.
@@ -621,7 +731,7 @@ Each game is a server (aigf 1.3.1); an agent reads a JSON state and answers with
 * Q-learning against four teachers; the first-move values
 * Battleship baselines; states met in Connect Four
 
-# When One Space Is Continuous
+# Continuous Spaces: Tiles and Flappy Bird
 
 ## Discrete States, Continuous Actions: Putting
 
@@ -806,7 +916,7 @@ The JSON state has the bird and the pipes; the network sees 4 numbers, not a fra
 * Mountain car: tile-coding SARSA; Flappy Bird: the JSON state, an optimistic table
 * Sweep: bins, tilings and tile size
 
-# Deep Reinforcement Learning
+# DQN: Deep Q-Networks
 
 ## Why Tables Stop Working
 
@@ -976,6 +1086,8 @@ $Q(s', \cdot; \theta) = (2.0, 3.0)$, $Q(s', \cdot; \theta^-) = (2.5, 1.5)$, $r =
 * **Dueling**: learn how good the state is apart from the action
 * **Prioritised replay**: revisit surprising transitions more often
 * Combined with others in "Rainbow" style agents
+
+# Policy Gradients and PPO
 
 ## Policy Gradients: Learn the Policy
 
@@ -1176,7 +1288,7 @@ $$
 * DQN on tic-tac-toe; REINFORCE on Battleship with and without a baseline
 * The backend, the CPU and the NPU
 
-# Neuroevolution
+# NeuroEvolution
 
 ## No Gradient at All
 

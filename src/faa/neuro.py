@@ -55,14 +55,15 @@ def initial_population(fitness, dim: int, n_pop: int, init: str, bound: float, s
 
 def evolve(fitness, dim: int, *, algo: str = "jade", init: str = "oblesa", pop: np.ndarray | None = None,
            inject: list | None = None, n_pop: int = 40, n_iter: int = 40, bound: float = 3.0, seed: int = 0,
-           n_jobs: int = 1, patience: int | None = None, selection: str = "best", act: str = "tanh", unit: bool = False, op: str = "plain", sizes: tuple | None = None, mutate: str | None = None) -> Session:  # fmt: skip
+           n_jobs: int = 1, patience: int | None = None, selection: str = "best", act: str = "tanh", unit: bool = False, op: str = "plain", sizes: tuple | None = None, mutate: str | None = None, on_generation=None) -> Session:  # fmt: skip
     """One session of evolution; `fitness(w) -> float` is minimised.
 
     `pop` continues from a previous population; `inject` replaces its worst members by earlier champions (the
     curriculum of the game agents). `algo` is "jade" (DE current-to-pbest/1 with adaptive F and CR), "de"
     (best/1/bin, fixed F and CR) or "egwo" (enhanced grey wolf). `selection` is the OBLESA selection ("best", "prob",
     "maximin"); `act="relu"` and `unit=True` search weights in [0, 1] (decoded to [-1, 1]) for a ReLU network; the champion
-    in `best` is returned decoded, ready for the policy.
+    in `best` is returned decoded, ready for the policy. `on_generation(epoch, scores, population)` is called after every
+    generation with the weights as the policy reads them (the live Flappy Bird viewer, `faa.games.viewer`).
 
     `op="aligned"` (needs `sizes`, the MLP layer sizes) is structure-preserving breeding: the starting population and,
     after every generation, all individuals have their hidden units permuted to match the best one
@@ -94,6 +95,13 @@ def evolve(fitness, dim: int, *, algo: str = "jade", init: str = "oblesa", pop: 
         return False
 
     callbacks: list = [record]
+    if on_generation is not None:  # live viewers: on_generation(epoch, scores, population decoded for the policy) -> None
+
+        def watch(epoch, scores, population):
+            on_generation(epoch, scores, 2.0 * np.asarray(population) - 1.0 if unit else np.asarray(population))
+            return False
+
+        callbacks.append(watch)
     if op == "aligned":
         from faa import aligned
 
